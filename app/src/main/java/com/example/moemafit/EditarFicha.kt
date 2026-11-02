@@ -149,7 +149,7 @@ class EditarFichaActivity : AppCompatActivity() {
             val data = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date())
             Toast.makeText(this, "Edição salva com sucesso!", Toast.LENGTH_SHORT).show()
 
-            val intent = Intent(this, PerfilAlunoActivity::class.java)
+            val intent = Intent(this, PerfilAlunoAchadoActivity::class.java)
             intent.putExtra("data_alteracao", data)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             startActivity(intent)

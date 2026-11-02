@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 
-class PerfilAlunoAchado : AppCompatActivity() {
+class PerfilAlunoAchadoActivity : AppCompatActivity() {
 
     private lateinit var cardFicha: MaterialCardView
     private lateinit var cardEmptyState: MaterialCardView
@@ -49,7 +49,7 @@ class PerfilAlunoAchado : AppCompatActivity() {
         }
 
         cardFicha.setOnClickListener {
-            fichaLauncher.launch(Intent(this, FichaAlunoActivity::class.java))
+            fichaLauncher.launch(Intent(this, FichaAlunoAchadoActivity::class.java))
         }
 
         findViewById<MaterialButton>(R.id.btn_criar_ficha_empty).setOnClickListener {

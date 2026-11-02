@@ -53,9 +53,10 @@
         <activity android:name=".ListaFeedbacksActivity" android:exported="false" />
         <activity android:name=".BuscarAlunoActivity" android:exported="false" />
         <activity android:name=".PerfilAlunoActivity" android:exported="false" />
-        <activity android:name=".FichaAlunoActivity" android:exported="false" />
+        <activity android:name=".FichaAlunoAchadoActivity" android:exported="false" />
         <activity android:name=".EditarFichaActivity" android:exported="false" />
         <activity android:name=".PrimeiroLoginActivity" android:exported="false" />
+        <activity android:name=".PerfilAlunoAchadoActivity" android:exported="false" />
 
         <activity
             android:name=".CalendarioProfessor"

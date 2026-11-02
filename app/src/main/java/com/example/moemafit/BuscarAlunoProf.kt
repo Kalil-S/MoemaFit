@@ -45,7 +45,7 @@ class BuscarAlunoActivity : AppCompatActivity() {
                     handler.removeCallbacks(abrirNaoEncontrado)
                     if (!segurouCincoSegundos) {
                         view.performClick()
-                        val intent = Intent(this, PerfilAlunoActivity::class.java)
+                        val intent = Intent(this, PerfilAlunoAchadoActivity::class.java)
                         startActivity(intent)
                     }
                     true
