@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "58816383073",
+    "project_id": "moemafit-f1f51",
+    "storage_bucket": "moemafit-f1f51.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:58816383073:android:d0ca767d17c5b7c969c220",
+        "android_client_info": {
+          "package_name": "com.example.moemafit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3uicC-RHuvLjYnu1045Bl3YFWabgbEA0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

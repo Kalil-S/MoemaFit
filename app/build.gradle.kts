@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -53,6 +54,7 @@ android {
             androidTestImplementation(libs.androidx.junit)
             implementation(libs.androidx.cardview)
             androidTestImplementation(libs.androidx.espresso.core)
+            implementation("com.google.firebase:firebase-firestore-ktx:25.1.4")
         }
     }
 }
