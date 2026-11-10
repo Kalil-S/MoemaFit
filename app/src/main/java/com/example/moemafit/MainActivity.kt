@@ -33,6 +33,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
+        // Cria o professor admin ao iniciar o app, caso não exista
         criarProfessorHardcoded()
 
         val btnEntrar = findViewById<Button>(R.id.button_entrar_login)
@@ -50,35 +51,44 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            if (senhaDigitada == "1") {
-                startActivity(Intent(this, HomeAlunoActivity::class.java))
-                return@setOnClickListener
-            }
-
             db.collection("Professor")
                 .whereEqualTo("email", emailDigitado)
                 .whereEqualTo("senha", senhaDigitada)
                 .get()
-                .addOnSuccessListener { documents ->
-                    if (!documents.isEmpty) {
-                        val professorDoc = documents.documents[0]
+                .addOnSuccessListener { profDocs ->
+                    if (!profDocs.isEmpty) {
+                        // ACHOU UM PROFESSOR!
+                        val professorDoc = profDocs.documents[0]
                         val nomeDoProfessor = professorDoc.getString("Nome") ?: "Professor"
 
-                        Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT)
-                            .show()
+                        Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT).show()
 
                         val intent = Intent(this, HomeProf::class.java)
                         startActivity(intent)
+
                     } else {
-                        exibirDialogErro()
+                        db.collection("Alunos")
+                            .whereEqualTo("Email", emailDigitado)
+                            .whereEqualTo("senha", senhaDigitada)
+                            .get()
+                            .addOnSuccessListener { alunoDocs ->
+                                if (!alunoDocs.isEmpty) {
+                                    val alunoDoc = alunoDocs.documents[0]
+                                    val nomeDoAluno = alunoDoc.getString("Nome") ?: "Aluno"
+                                    Toast.makeText(this, "Bem-vindo, $nomeDoAluno!", Toast.LENGTH_SHORT).show()
+                                    val intent = Intent(this, HomeAlunoActivity::class.java)
+                                    startActivity(intent)
+                                } else {
+                                    exibirDialogErro()
+                                }
+                            }
+                            .addOnFailureListener { exception ->
+                                Toast.makeText(this, "Erro de conexão ao buscar aluno: ${exception.message}", Toast.LENGTH_SHORT).show()
+                            }
                     }
                 }
                 .addOnFailureListener { exception ->
-                    Toast.makeText(
-                        this,
-                        "Erro de conexão: ${exception.message}",
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(this, "Erro de conexão ao buscar professor: ${exception.message}", Toast.LENGTH_SHORT).show()
                 }
         }
 
@@ -109,9 +119,7 @@ class MainActivity : AppCompatActivity() {
 
         professorRef.whereEqualTo("email", emailFixo).get()
             .addOnSuccessListener { documents ->
-
                 if (documents.isEmpty) {
-
                     val novoProfessor = hashMapOf(
                         "Nome" to "Administrador",
                         "email" to emailFixo,
@@ -120,32 +128,17 @@ class MainActivity : AppCompatActivity() {
 
                     professorRef.add(novoProfessor)
                         .addOnSuccessListener {
-                            Log.d(
-                                "Firestore",
-                                "Administrador criado com sucesso!"
-                            )
+                            Log.d("Firestore", "Administrador criado com sucesso!")
                         }
                         .addOnFailureListener { e ->
-                            Log.e(
-                                "Firestore",
-                                "Erro ao criar administrador: ",
-                                e
-                            )
+                            Log.e("Firestore", "Erro ao criar administrador: ", e)
                         }
-
                 } else {
-                    Log.d(
-                        "Firestore",
-                        "O administrador já existe no banco de dados."
-                    )
+                    Log.d("Firestore", "O administrador já existe no banco de dados.")
                 }
             }
             .addOnFailureListener { e ->
-                Log.e(
-                    "Firestore",
-                    "Erro ao verificar administrador: ",
-                    e
-                )
+                Log.e("Firestore", "Erro ao verificar administrador: ", e)
             }
     }
 }
