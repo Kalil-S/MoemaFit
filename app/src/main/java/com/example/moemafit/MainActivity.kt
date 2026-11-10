@@ -64,7 +64,8 @@ class MainActivity : AppCompatActivity() {
                         val professorDoc = documents.documents[0]
                         val nomeDoProfessor = professorDoc.getString("Nome") ?: "Professor"
 
-                        Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT)
+                            .show()
 
                         val intent = Intent(this, HomeProf::class.java)
                         startActivity(intent)
@@ -73,7 +74,11 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 .addOnFailureListener { exception ->
-                    Toast.makeText(this, "Erro de conexão: ${exception.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        "Erro de conexão: ${exception.message}",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
         }
 
@@ -100,27 +105,47 @@ class MainActivity : AppCompatActivity() {
 
     private fun criarProfessorHardcoded() {
         val professorRef = db.collection("Professor")
-        val emailFixo = "FelipeL@gmail.com"
+        val emailFixo = "admin@gmail.com"
 
         professorRef.whereEqualTo("email", emailFixo).get()
             .addOnSuccessListener { documents ->
+
                 if (documents.isEmpty) {
+
                     val novoProfessor = hashMapOf(
-                        "Nome" to "Felipe Luciano",
+                        "Nome" to "Administrador",
                         "email" to emailFixo,
                         "senha" to "12345"
                     )
 
                     professorRef.add(novoProfessor)
                         .addOnSuccessListener {
-                            Log.d("Firestore", "Professor Felipe Luciano criado com sucesso no banco de dados!")
+                            Log.d(
+                                "Firestore",
+                                "Administrador criado com sucesso!"
+                            )
                         }
                         .addOnFailureListener { e ->
-                            Log.e("Firestore", "Erro ao criar professor: ", e)
+                            Log.e(
+                                "Firestore",
+                                "Erro ao criar administrador: ",
+                                e
+                            )
                         }
+
                 } else {
-                    Log.d("Firestore", "O professor Felipe Luciano já existe no banco de dados.")
+                    Log.d(
+                        "Firestore",
+                        "O administrador já existe no banco de dados."
+                    )
                 }
+            }
+            .addOnFailureListener { e ->
+                Log.e(
+                    "Firestore",
+                    "Erro ao verificar administrador: ",
+                    e
+                )
             }
     }
 }
