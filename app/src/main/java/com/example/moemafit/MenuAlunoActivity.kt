@@ -53,6 +53,7 @@ class MenuAlunoActivity : AppCompatActivity() {
         // Botão "Sim" -> Limpa o histórico, fecha as telas e volta para o MainActivity (Login)
         dialog.findViewById<View>(R.id.btnSimSairConta)?.setOnClickListener {
             dialog.dismiss()
+            SessionManager.limpar(this)
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
