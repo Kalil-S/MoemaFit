@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.moemafit.Aluno.PreCadastroAluno
+import com.example.moemafit.Professor.PreCadastroAluno
 import com.example.moemafit.R
 import java.text.SimpleDateFormat
 import java.util.Calendar

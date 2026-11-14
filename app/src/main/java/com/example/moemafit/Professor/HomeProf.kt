@@ -1,4 +1,4 @@
-package com.example.moemafit.Professor
+package com.example.moemafit
 
 import android.content.Intent
 import android.os.Bundle
@@ -6,8 +6,14 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.example.moemafit.Aluno.PreCadastroAluno
-import com.example.moemafit.R
+import com.example.moemafit.Professor.BuscarAlunoActivity
+import com.example.moemafit.Professor.CalendarioProfessor
+import com.example.moemafit.Professor.CriarAulaColetivaActivity
+import com.example.moemafit.Professor.CriarFicha
+import com.example.moemafit.Professor.DetalhesAulaColetiva
+import com.example.moemafit.Professor.ListaFeedbacksActivity
+import com.example.moemafit.Professor.MenuActivity
+import com.example.moemafit.Professor.PreCadastroAluno
 
 class HomeProf : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

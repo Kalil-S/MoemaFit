@@ -49,7 +49,7 @@
         <activity android:name=".Professor.DetalhesFichaHistoricoActivity" android:exported="false" />
         <activity android:name=".Professor.HistoricoFichasProfessorActivity" android:exported="false" />
         <activity android:name=".Professor.ListaParticipantesAulaColetiva" android:exported="false" />
-        <activity android:name=".Aluno.PreCadastroAluno" android:exported="false" />
+        <activity android:name=".Professor.PreCadastroAluno" android:exported="false" />
         <activity android:name=".Professor.CriarAulaColetivaActivity" android:exported="false" />
         <activity android:name=".Professor.DetalhesFeedbackActivity" android:exported="false" />
         <activity android:name=".Professor.ListaFeedbacksActivity" android:exported="false" />
