@@ -1,4 +1,4 @@
-package com.example.moemafit.Aluno
+package com.example.moemafit.Professor
 
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
@@ -93,7 +93,8 @@ class PreCadastroAluno : AppCompatActivity() {
         val datePickerDialog = DatePickerDialog(
             this,
             { _, year, monthOfYear, dayOfMonth ->
-                val dataFormatada = String.format("%02d/%02d/%04d", dayOfMonth, monthOfYear + 1, year)
+                val dataFormatada =
+                    String.format("%02d/%02d/%04d", dayOfMonth, monthOfYear + 1, year)
                 inputDataNascimento.setText(dataFormatada)
             },
             ano, mes, dia
