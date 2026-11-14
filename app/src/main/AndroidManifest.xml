@@ -55,7 +55,7 @@
         <activity android:name=".fluxoprof.ListaFeedbacksActivity" android:exported="false" />
         <activity android:name=".fluxoprof.BuscarAlunoActivity" android:exported="false" />
         <activity android:name=".fluxoaluno.PerfilAlunoActivity" android:exported="false" />
-        <activity android:name=".fluxoaluno.FichaAlunoAchadoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.FichaAlunoAchadoActivity" android:exported="false" />
         <activity android:name=".fluxoprof.EditarFichaActivity" android:exported="false" />
         <activity android:name=".fluxoaluno.PrimeiroLoginActivity" android:exported="false" />
         <activity android:name=".fluxoprof.PerfilAlunoAchadoActivity" android:exported="false" />

@@ -1,4 +1,4 @@
-package com.example.moemafit.fluxoaluno
+package com.example.moemafit.fluxoprof
 
 import android.app.Dialog
 import android.content.Intent
@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.moemafit.fluxoprof.EditarFichaActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
 
