@@ -27,34 +27,35 @@ android {
             )
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+
     kotlinOptions {
         jvmTarget = "11"
     }
+
     applicationVariants.all {
         val variant = this
         outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
-
-            // Define o padrão do nome: Ex: MoemaFit_release_v1.0.apk
             output.outputFileName = "MoemaFit_${variant.name}_v${variant.versionName}.apk"
         }
-
-        dependencies {
-
-            implementation(libs.androidx.core.ktx)
-            implementation(libs.androidx.appcompat)
-            implementation(libs.material)
-            implementation(libs.androidx.activity)
-            implementation(libs.androidx.constraintlayout)
-            testImplementation(libs.junit)
-            androidTestImplementation(libs.androidx.junit)
-            implementation(libs.androidx.cardview)
-            androidTestImplementation(libs.androidx.espresso.core)
-            implementation("com.google.firebase:firebase-firestore-ktx:25.1.4")
-        }
     }
+}
+
+dependencies {
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.appcompat)
+    implementation(libs.material)
+    implementation(libs.androidx.activity)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.cardview)
+    implementation("com.google.firebase:firebase-firestore-ktx:25.1.4")
+
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.espresso.core)
 }

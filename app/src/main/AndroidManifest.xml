@@ -29,66 +29,66 @@
 
         <!-- MainActivity (Login) -->
         <activity
-            android:name=".Professor.MainActivity"
+            android:name=".fluxoprof.MainActivity"
             android:exported="false" />
 
         <!-- Nova Tela Home Aluno -->
         <activity
-            android:name=".Aluno.HomeAlunoActivity"
+            android:name=".fluxoaluno.HomeAlunoActivity"
             android:exported="false" />
 
         <!-- Demais telas do projeto (todas com exported="false" por segurança) -->
-        <activity android:name=".MenuActivity" android:exported="false" />
-        <activity android:name=".Professor.ConfiguracoesActivity" android:exported="false" />
-        <activity android:name=".Professor.RedefinirSenhaActivity" android:exported="false" />
-        <activity android:name=".Aluno.MenuAlunoActivity" android:exported="false" />
-        <activity android:name=".Professor.DetalhesAulaColetiva" android:exported="false" />
-        <activity android:name=".Professor.HomeProf" android:exported="false" />
-        <activity android:name=".Professor.PerfilProfessorActivity" android:exported="false" />
-        <activity android:name=".Professor.CriarFicha" android:exported="false" />
-        <activity android:name=".Professor.DetalhesFichaHistoricoActivity" android:exported="false" />
-        <activity android:name=".Professor.HistoricoFichasProfessorActivity" android:exported="false" />
-        <activity android:name=".Professor.ListaParticipantesAulaColetiva" android:exported="false" />
-        <activity android:name=".Professor.PreCadastroAluno" android:exported="false" />
-        <activity android:name=".Professor.CriarAulaColetivaActivity" android:exported="false" />
-        <activity android:name=".Professor.DetalhesFeedbackActivity" android:exported="false" />
-        <activity android:name=".Professor.ListaFeedbacksActivity" android:exported="false" />
-        <activity android:name=".Professor.BuscarAlunoActivity" android:exported="false" />
-        <activity android:name=".Aluno.PerfilAlunoActivity" android:exported="false" />
-        <activity android:name=".Aluno.FichaAlunoAchadoActivity" android:exported="false" />
-        <activity android:name=".Professor.EditarFichaActivity" android:exported="false" />
-        <activity android:name=".Aluno.PrimeiroLoginActivity" android:exported="false" />
-        <activity android:name=".Professor.PerfilAlunoAchadoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.ConfiguracoesActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.HomeProf" android:exported="false" />
+        <activity android:name=".fluxoprof.RedefinirSenhaActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.MenuAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.DetalhesAulaColetiva" android:exported="false" />
+        <activity android:name=".fluxoprof.MenuActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.PerfilProfessorActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.CriarFicha" android:exported="false" />
+        <activity android:name=".fluxoprof.DetalhesFichaHistoricoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.HistoricoFichasProfessorActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.ListaParticipantesAulaColetiva" android:exported="false" />
+        <activity android:name=".fluxoprof.PreCadastroAluno" android:exported="false" />
+        <activity android:name=".fluxoprof.CriarAulaColetivaActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.DetalhesFeedbackActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.ListaFeedbacksActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.BuscarAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.PerfilAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.FichaAlunoAchadoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.EditarFichaActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.PrimeiroLoginActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.PerfilAlunoAchadoActivity" android:exported="false" />
 
         <activity
-            android:name=".Professor.CalendarioProfessor"
+            android:name=".fluxoprof.CalendarioProfessor"
             android:exported="false"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
 
         <activity
-            android:name=".Aluno.CalendarioAlunoActivity"
+            android:name=".fluxoaluno.CalendarioAlunoActivity"
             android:exported="false" />
 
-        <activity android:name=".Aluno.PontosAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.PontosAlunoActivity" android:exported="false" />
 
         <activity
-            android:name=".Aluno.ParticiparAulaColetivaActivity"
+            android:name=".fluxoaluno.ParticiparAulaColetivaActivity"
             android:exported="false" />
 
-        <activity android:name=".Aluno.ConfiguracoesAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.ConfiguracoesAlunoActivity" android:exported="false" />
 
-        <activity android:name=".Aluno.FeedbackAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.FeedbackAlunoActivity" android:exported="false" />
 
-        <activity android:name=".Aluno.RedefinirSenhaAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.RedefinirSenhaAlunoActivity" android:exported="false" />
 
-        <activity android:name=".Aluno.MinhaFichaAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.MinhaFichaAlunoActivity" android:exported="false" />
 
         <activity
-            android:name=".Aluno.EmTreinoAlunoActivity"
+            android:name=".fluxoaluno.EmTreinoAlunoActivity"
             android:exported="false" />
 
         <activity
-            android:name=".Aluno.TreinoConcluidoActivity"
+            android:name=".fluxoaluno.TreinoConcluidoActivity"
             android:exported="false" />
 
     </application>
