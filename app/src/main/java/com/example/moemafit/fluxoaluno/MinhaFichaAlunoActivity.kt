@@ -2,17 +2,29 @@ package com.example.moemafit.fluxoaluno
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.ImageButton
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 class MinhaFichaAlunoActivity : AppCompatActivity() {
+
+    private val db = FirebaseFirestore.getInstance()
+
+    private var alunoId: String? = null
+    private var fichaId: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_minha_ficha)
 
-        // Botão de voltar (seta superior esquerda) -> Retorna para a Home do Aluno
         findViewById<ImageButton>(R.id.btnVoltarFicha)?.setOnClickListener {
             val intent = Intent(this, HomeAlunoActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -20,25 +32,142 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
             finish()
         }
 
-        // Botão Iniciar Treino A
-        findViewById<MaterialButton>(R.id.btnIniciarTreinoA)?.setOnClickListener {
-            val intent = Intent(this, EmTreinoAlunoActivity::class.java)
-            intent.putExtra("TREINO_SELECIONADO", "A")
-            startActivity(intent)
+        findViewById<MaterialButton>(R.id.btnIniciarTreinoA).setOnClickListener { abrirTreino("A") }
+        findViewById<MaterialButton>(R.id.btnIniciarTreinoB).setOnClickListener { abrirTreino("B") }
+        findViewById<MaterialButton>(R.id.btnIniciarTreinoC).setOnClickListener { abrirTreino("C") }
+
+        carregarFicha()
+    }
+
+    private fun abrirTreino(treino: String) {
+        val intent = Intent(this, EmTreinoAlunoActivity::class.java)
+        intent.putExtra("TREINO_SELECIONADO", treino)
+        intent.putExtra("ALUNO_ID", alunoId)
+        intent.putExtra("FICHA_ID", fichaId)
+        startActivity(intent)
+    }
+
+    // 1) pega o e-mail salvo no login  2) acha o aluno  3) pega a ficha mais recente  4) monta a tela
+    private fun carregarFicha() {
+        val emailLogado = intent.getStringExtra("EMAIL")
+            ?: getSharedPreferences("sessao", MODE_PRIVATE).getString("email", null)
+
+        if (emailLogado.isNullOrBlank()) {
+            mostrarStatus("Não foi possível identificar o aluno. Faça login novamente.")
+            return
         }
 
-        // Botão Iniciar Treino B
-        findViewById<MaterialButton>(R.id.btnIniciarTreinoB)?.setOnClickListener {
-            val intent = Intent(this, EmTreinoAlunoActivity::class.java)
-            intent.putExtra("TREINO_SELECIONADO", "B")
-            startActivity(intent)
+        db.collection("Alunos")
+            .whereEqualTo("Email", emailLogado)
+            .get()
+            .addOnSuccessListener { alunos ->
+                if (alunos.isEmpty) {
+                    mostrarStatus("Seu cadastro de aluno não foi encontrado.")
+                    return@addOnSuccessListener
+                }
+
+                val id = alunos.documents[0].id
+                alunoId = id
+
+                db.collection("Alunos")
+                    .document(id)
+                    .collection("Fichas")
+                    .orderBy("dataCriacao", Query.Direction.DESCENDING)
+                    .limit(1)
+                    .get()
+                    .addOnSuccessListener { fichas ->
+                        if (fichas.isEmpty) {
+                            mostrarStatus("Você ainda não recebeu nenhuma ficha.")
+                            return@addOnSuccessListener
+                        }
+                        val ficha = fichas.documents[0]
+                        fichaId = ficha.id
+                        preencherTela(ficha)
+                    }
+                    .addOnFailureListener { e ->
+                        mostrarStatus("Erro ao buscar a ficha: ${e.message}")
+                    }
+            }
+            .addOnFailureListener { e ->
+                mostrarStatus("Erro ao buscar o aluno: ${e.message}")
+            }
+    }
+
+    private fun preencherTela(ficha: DocumentSnapshot) {
+        findViewById<TextView>(R.id.txtTituloFicha).text =
+            ficha.getString("nomeFicha")?.takeIf { it.isNotBlank() } ?: "Minha Ficha"
+
+        val partes = mutableListOf<String>()
+        ficha.getString("objetivo")?.takeIf { it.isNotBlank() }?.let { partes.add("Objetivo: $it") }
+        ficha.getString("validade")?.takeIf { it.isNotBlank() }?.let { partes.add("Válida até $it") }
+        ficha.getString("observacoes")?.takeIf { it.isNotBlank() }?.let { partes.add("Obs: $it") }
+
+        findViewById<TextView>(R.id.txtInfoFicha).apply {
+            text = partes.joinToString("\n")
+            visibility = if (partes.isEmpty()) View.GONE else View.VISIBLE
         }
 
-        // Botão Iniciar Treino C
-        findViewById<MaterialButton>(R.id.btnIniciarTreinoC)?.setOnClickListener {
-            val intent = Intent(this, EmTreinoAlunoActivity::class.java)
-            intent.putExtra("TREINO_SELECIONADO", "C")
-            startActivity(intent)
+        val temA = montarTreino(ficha, "treinoA", R.id.card_treino_a, R.id.container_treino_a)
+        val temB = montarTreino(ficha, "treinoB", R.id.card_treino_b, R.id.container_treino_b)
+        val temC = montarTreino(ficha, "treinoC", R.id.card_treino_c, R.id.container_treino_c)
+
+        if (!temA && !temB && !temC) {
+            mostrarStatus("Esta ficha ainda não tem exercícios.")
+            return
+        }
+        findViewById<TextView>(R.id.txtStatusFicha).visibility = View.GONE
+    }
+
+    // Retorna true se o treino tem exercícios
+    @Suppress("UNCHECKED_CAST")
+    private fun montarTreino(ficha: DocumentSnapshot, campo: String, cardId: Int, containerId: Int): Boolean {
+        val card = findViewById<View>(cardId)
+        val container = findViewById<LinearLayout>(containerId)
+        container.removeAllViews()
+
+        val exercicios = ficha.get(campo) as? List<Map<String, Any>> ?: emptyList()
+        if (exercicios.isEmpty()) {
+            card.visibility = View.GONE
+            return false
+        }
+        card.visibility = View.VISIBLE
+
+        val inflater = LayoutInflater.from(this)
+        for (ex in exercicios) {
+            val linha = inflater.inflate(R.layout.activity_item_exercicio_aluno, container, false)
+
+            val series = (ex["series"] as? Number)?.toInt() ?: 0
+            val reps = (ex["repeticoes"] as? Number)?.toInt() ?: 0
+            val carga = (ex["carga"] as? Number)?.toDouble() ?: 0.0
+            val descanso = ex["descanso"]?.toString().orEmpty()
+            val descansoSeg = (ex["descansoSegundos"] as? Number)?.toInt() ?: 0
+
+            linha.findViewById<TextView>(R.id.txtNomeExercicio).text = ex["nome"]?.toString().orEmpty()
+            linha.findViewById<TextView>(R.id.txtSeries).text = series.toString()
+            linha.findViewById<TextView>(R.id.txtRepeticoes).text = reps.toString()
+            linha.findViewById<TextView>(R.id.txtCarga).text =
+                if (carga > 0) "${formatarNumero(carga)} kg" else "-"
+            linha.findViewById<TextView>(R.id.txtDescanso).text =
+                if (descansoSeg > 0) descanso else "-"
+
+            container.addView(linha)
+        }
+        return true
+    }
+
+    private fun formatarNumero(valor: Double): String {
+        return if (valor % 1.0 == 0.0) valor.toInt().toString()
+        else valor.toString().replace('.', ',')
+    }
+
+    private fun mostrarStatus(mensagem: String) {
+        findViewById<View>(R.id.card_treino_a).visibility = View.GONE
+        findViewById<View>(R.id.card_treino_b).visibility = View.GONE
+        findViewById<View>(R.id.card_treino_c).visibility = View.GONE
+        findViewById<View>(R.id.txtInfoFicha).visibility = View.GONE
+        findViewById<TextView>(R.id.txtStatusFicha).apply {
+            text = mensagem
+            visibility = View.VISIBLE
         }
     }
 }

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F4F8FB"
+    android:padding="24dp">
+
+    <!-- CARTÃO CENTRAL DE CONCLUSÃO -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardTreinoConcluido"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="8dp"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="6dp"
+        app:strokeWidth="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="28dp">
+
+            <!-- Ícone Central de Conclusão -->
+            <LinearLayout
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                android:layout_marginBottom="24dp"
+                android:background="@drawable/shape_circulo_branco"
+                android:backgroundTint="#F0F4FF"
+                android:gravity="center">
+
+                <ImageView
+                    android:layout_width="54dp"
+                    android:layout_height="54dp"
+                    android:contentDescription="Ícone de parabéns"
+                    android:scaleType="fitCenter"
+                    android:src="@android:drawable/ic_menu_send"
+                    app:tint="#0A42E4" />
+            </LinearLayout>
+
+            <!-- Título Principal -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="8dp"
+                android:gravity="center"
+                android:text="Treino Concluído!"
+                android:textColor="#0A42E4"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <!-- Mensagem de Incentivo -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="28dp"
+                android:gravity="center"
+                android:lineSpacingExtra="4dp"
+                android:text="Parabéns pela dedicação! Sua sessão de treino foi finalizada e registrada com sucesso."
+                android:textColor="#555555"
+                android:textSize="15sp" />
+
+            <!-- Botão Fechar (Ação Principal - Retorna para a Home Aluno) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFecharConcluido"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="#0A42E4"
+                android:text="Concluir e Voltar"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <!-- Botão Avalie-nos (Ação Secundária - Vai para FeedbackAlunoActivity) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAvalieNos"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Avalie-nos"
+                android:textColor="#0A42E4"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:strokeColor="#0A42E4"
+                app:strokeWidth="1.5dp" />
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

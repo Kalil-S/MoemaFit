@@ -20,6 +20,7 @@ import com.example.moemafit.fluxoaluno.PrimeiroLoginActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.firestore.FirebaseFirestore
+import androidx.core.content.edit
 
 class MainActivity : AppCompatActivity() {
 
@@ -77,6 +78,10 @@ class MainActivity : AppCompatActivity() {
                                     val alunoDoc = alunoDocs.documents[0]
                                     val nomeDoAluno = alunoDoc.getString("Nome") ?: "Aluno"
                                     Toast.makeText(this, "Bem-vindo, $nomeDoAluno!", Toast.LENGTH_SHORT).show()
+                                    getSharedPreferences("sessao", MODE_PRIVATE)
+                                        .edit {
+                                            putString("email", emailDigitado)
+                                        }
                                     val intent = Intent(this, HomeAlunoActivity::class.java)
                                     startActivity(intent)
                                 } else {

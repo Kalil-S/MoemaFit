@@ -9,7 +9,7 @@ import com.google.android.material.button.MaterialButton
 class TreinoConcluidoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_treino_concluido)
+        setContentView(R.layout.dialog_treino_concluido)
 
         // Botão Fechar -> Retorna diretamente para a Home do Aluno
         findViewById<MaterialButton>(R.id.btnFecharConcluido)?.setOnClickListener {
