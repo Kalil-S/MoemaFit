@@ -33,7 +33,7 @@
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/icone_unifor"/>
+                android:src="@drawable/icone_unifor" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -100,7 +100,7 @@
                         android:id="@+id/text_mes"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Setembro"
+                        android:text="Novembro"
                         android:textColor="#FFFFFF"
                         android:textSize="22sp"
                         android:textStyle="bold"
@@ -120,86 +120,215 @@
                         app:layout_constraintTop_toTopOf="@+id/text_mes"
                         app:tint="#FFFFFF" />
 
-                    <!-- Dias da Semana -->
+                    <!-- Dias da Semana (5 slots dinâmicos) -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="24dp"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal"
                         app:layout_constraintTop_toBottomOf="@+id/text_mes">
 
-                        <!-- Dia 1 -->
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qua" android:textColor="#B3FFFFFF" android:textSize="14sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="16" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-                            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/shape_circulo_branco" app:tint="#88FFFFFF" />
-                        </LinearLayout>
-
-                        <!-- Dia 2 -->
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Qui" android:textColor="#B3FFFFFF" android:textSize="14sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="17" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-                            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/shape_circulo_branco" app:tint="#88FFFFFF" />
-                        </LinearLayout>
-
-                        <!-- Dia 3 (Ativo) -->
+                        <!-- Slot 0 -->
                         <LinearLayout
-                            android:id="@+id/btn_aula_coletiva"
+                            android:id="@+id/dia_slot_0"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
                             android:layout_weight="1"
-                            android:layout_marginHorizontal="4dp"
-                            android:background="@drawable/shape_circulo_branco"
-                            android:backgroundTint="#FFFFFF"
                             android:clickable="true"
                             android:focusable="true"
-                            android:foreground="?attr/selectableItemBackgroundBorderless"
                             android:gravity="center"
                             android:orientation="vertical"
                             android:paddingVertical="6dp">
 
                             <TextView
+                                android:id="@+id/txt_dia_semana_0"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Sex"
-                                android:textColor="#0A42E4"
-                                android:textSize="13sp"
-                                android:textStyle="bold" />
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="13sp" />
 
                             <TextView
+                                android:id="@+id/txt_dia_numero_0"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginBottom="2dp"
-                                android:text="18"
-                                android:textColor="#0A42E4"
+                                android:layout_marginBottom="4dp"
+                                android:text="13"
+                                android:textColor="#FFFFFF"
                                 android:textSize="20sp"
                                 android:textStyle="bold" />
 
                             <ImageView
-                                android:layout_width="14dp"
-                                android:layout_height="14dp"
-                                android:src="@drawable/haltere"
-                                app:tint="#0A42E4" />
+                                android:id="@+id/img_dia_icone_0"
+                                android:layout_width="8dp"
+                                android:layout_height="8dp"
+                                android:src="@drawable/shape_circulo_branco"
+                                app:tint="#88FFFFFF" />
                         </LinearLayout>
 
-                        <!-- Dia 4 -->
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sab" android:textColor="#B3FFFFFF" android:textSize="14sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="19" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-                            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/shape_circulo_branco" app:tint="#88FFFFFF" />
+                        <!-- Slot 1 -->
+                        <LinearLayout
+                            android:id="@+id/dia_slot_1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
+
+                            <TextView
+                                android:id="@+id/txt_dia_semana_1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Sáb"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/txt_dia_numero_1"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
+                                android:text="14"
+                                android:textColor="#FFFFFF"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:id="@+id/img_dia_icone_1"
+                                android:layout_width="8dp"
+                                android:layout_height="8dp"
+                                android:src="@drawable/shape_circulo_branco"
+                                app:tint="#88FFFFFF" />
                         </LinearLayout>
 
-                        <!-- Dia 5 -->
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dom" android:textColor="#B3FFFFFF" android:textSize="14sp" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="20" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold" />
-                            <ImageView android:layout_width="8dp" android:layout_height="8dp" android:src="@drawable/shape_circulo_branco" app:tint="#88FFFFFF" />
+                        <!-- Slot 2 (Centro - Hoje por padrão) -->
+                        <LinearLayout
+                            android:id="@+id/dia_slot_2"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
+
+                            <TextView
+                                android:id="@+id/txt_dia_semana_2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Dom"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/txt_dia_numero_2"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
+                                android:text="15"
+                                android:textColor="#FFFFFF"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:id="@+id/img_dia_icone_2"
+                                android:layout_width="8dp"
+                                android:layout_height="8dp"
+                                android:src="@drawable/shape_circulo_branco"
+                                app:tint="#88FFFFFF" />
                         </LinearLayout>
+
+                        <!-- Slot 3 -->
+                        <LinearLayout
+                            android:id="@+id/dia_slot_3"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
+
+                            <TextView
+                                android:id="@+id/txt_dia_semana_3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Seg"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/txt_dia_numero_3"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
+                                android:text="16"
+                                android:textColor="#FFFFFF"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:id="@+id/img_dia_icone_3"
+                                android:layout_width="8dp"
+                                android:layout_height="8dp"
+                                android:src="@drawable/shape_circulo_branco"
+                                app:tint="#88FFFFFF" />
+                        </LinearLayout>
+
+                        <!-- Slot 4 -->
+                        <LinearLayout
+                            android:id="@+id/dia_slot_4"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginHorizontal="2dp"
+                            android:layout_weight="1"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:orientation="vertical"
+                            android:paddingVertical="6dp">
+
+                            <TextView
+                                android:id="@+id/txt_dia_semana_4"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Ter"
+                                android:textColor="#B3FFFFFF"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/txt_dia_numero_4"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
+                                android:text="17"
+                                android:textColor="#FFFFFF"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:id="@+id/img_dia_icone_4"
+                                android:layout_width="8dp"
+                                android:layout_height="8dp"
+                                android:src="@drawable/shape_circulo_branco"
+                                app:tint="#88FFFFFF" />
+                        </LinearLayout>
+
                     </LinearLayout>
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CARD DE TREINO DO DIA (Substituiu os Feedbacks) -->
+            <!-- CARD DE TREINO DO DIA -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
