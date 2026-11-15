@@ -47,6 +47,7 @@
     <!-- CONTEÚDO DO FORMULÁRIO         -->
     <!-- ============================== -->
     <ScrollView
+        android:id="@+id/scrollViewAula"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
@@ -85,11 +86,13 @@
 
                     <!-- Nome da Aula -->
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutNomeAula"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
                         android:hint="Nome da aula">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtNomeAula"
                             android:layout_width="match_parent"
@@ -100,11 +103,13 @@
 
                     <!-- E-mail de Contato -->
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutEmailContato"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
                         android:hint="E-mail de contato">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtEmailContato"
                             android:layout_width="match_parent"
@@ -115,11 +120,13 @@
 
                     <!-- Professor -->
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutProfessor"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
-                        android:hint="Professor">
+                        android:hint="Nome do Professor">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtProfessor"
                             android:layout_width="match_parent"
@@ -139,6 +146,7 @@
                         app:endIconDrawable="@drawable/ic_calendar"
                         app:endIconMode="custom"
                         app:endIconTint="#0A42E4">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtData"
                             android:layout_width="match_parent"
@@ -150,11 +158,13 @@
 
                     <!-- Sala -->
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutSala"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
                         android:hint="Sala">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtSala"
                             android:layout_width="match_parent"
@@ -165,10 +175,12 @@
 
                     <!-- Quantidade de Pessoas -->
                     <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutQuantidadePessoas"
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:hint="Quantidade de pessoas">
+
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtQuantidadePessoas"
                             android:layout_width="match_parent"

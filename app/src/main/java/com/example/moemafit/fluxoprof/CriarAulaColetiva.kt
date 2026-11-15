@@ -2,14 +2,21 @@ package com.example.moemafit.fluxoprof
 
 import android.app.Dialog
 import android.os.Bundle
+import android.util.Patterns
+import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.ScrollView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.doAfterTextChanged
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -17,7 +24,25 @@ import java.util.TimeZone
 
 class CriarAulaColetivaActivity : AppCompatActivity() {
 
+    private val db = FirebaseFirestore.getInstance()
+
+    private lateinit var scrollViewAula: ScrollView
+
+    private lateinit var layoutNomeAula: TextInputLayout
+    private lateinit var layoutEmailContato: TextInputLayout
+    private lateinit var layoutProfessor: TextInputLayout
+    private lateinit var layoutData: TextInputLayout
+    private lateinit var layoutSala: TextInputLayout
+    private lateinit var layoutQuantidadePessoas: TextInputLayout
+
+    private lateinit var edtNomeAula: TextInputEditText
+    private lateinit var edtEmailContato: TextInputEditText
+    private lateinit var edtProfessor: TextInputEditText
     private lateinit var edtData: TextInputEditText
+    private lateinit var edtSala: TextInputEditText
+    private lateinit var edtQuantidadePessoas: TextInputEditText
+
+    private lateinit var btnSalvar: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,8 +52,32 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             finish()
         }
 
+        // Mapeamento do ScrollView e dos TextInputLayouts
+        scrollViewAula = findViewById(R.id.scrollViewAula)
+
+        layoutNomeAula = findViewById(R.id.layoutNomeAula)
+        layoutEmailContato = findViewById(R.id.layoutEmailContato)
+        layoutProfessor = findViewById(R.id.layoutProfessor)
+        layoutData = findViewById(R.id.layoutData)
+        layoutSala = findViewById(R.id.layoutSala)
+        layoutQuantidadePessoas = findViewById(R.id.layoutQuantidadePessoas)
+
+        // Mapeamento dos EditTexts
+        edtNomeAula = findViewById(R.id.edtNomeAula)
+        edtEmailContato = findViewById(R.id.edtEmailContato)
+        edtProfessor = findViewById(R.id.edtProfessor)
         edtData = findViewById(R.id.edtData)
-        val layoutData = findViewById<TextInputLayout>(R.id.layoutData)
+        edtSala = findViewById(R.id.edtSala)
+        edtQuantidadePessoas = findViewById(R.id.edtQuantidadePessoas)
+
+        btnSalvar = findViewById(R.id.btnSalvar)
+
+        // Remove o destaque vermelho assim que o usuário começa a preencher o campo
+        configurarLimpezaDeErro(edtNomeAula, layoutNomeAula)
+        configurarLimpezaDeErro(edtEmailContato, layoutEmailContato)
+        configurarLimpezaDeErro(edtProfessor, layoutProfessor)
+        configurarLimpezaDeErro(edtSala, layoutSala)
+        configurarLimpezaDeErro(edtQuantidadePessoas, layoutQuantidadePessoas)
 
         layoutData.setEndIconOnClickListener {
             abrirCalendario()
@@ -38,8 +87,17 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             abrirCalendario()
         }
 
-        findViewById<MaterialButton>(R.id.btnSalvar).setOnClickListener {
-            abrirDialogSucesso()
+        btnSalvar.setOnClickListener {
+            validarESalvarAula()
+        }
+    }
+
+    private fun configurarLimpezaDeErro(editText: TextInputEditText, layout: TextInputLayout) {
+        editText.doAfterTextChanged {
+            if (!it.isNullOrBlank()) {
+                layout.error = null
+                layout.isErrorEnabled = false
+            }
         }
     }
 
@@ -50,13 +108,119 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             .build()
 
         picker.addOnPositiveButtonClickListener { selecao ->
-            // O DatePicker devolve a data em UTC; formatar em UTC evita mostrar o dia anterior
             val formato = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR"))
             formato.timeZone = TimeZone.getTimeZone("UTC")
             edtData.setText(formato.format(Date(selecao)))
+
+            // Limpa o erro vermelho se a data estava faltando
+            layoutData.error = null
+            layoutData.isErrorEnabled = false
         }
 
         picker.show(supportFragmentManager, "date_picker")
+    }
+
+    private fun validarESalvarAula() {
+        val nomeAula = edtNomeAula.text.toString().trim()
+        val emailContato = edtEmailContato.text.toString().trim()
+        val professor = edtProfessor.text.toString().trim()
+        val data = edtData.text.toString().trim()
+        val sala = edtSala.text.toString().trim()
+        val qtdTexto = edtQuantidadePessoas.text.toString().trim()
+
+        var primeiroLayoutComErro: TextInputLayout? = null
+        var primeiroCampoComErro: TextInputEditText? = null
+
+        fun marcarErro(layout: TextInputLayout, editText: TextInputEditText, mensagem: String) {
+            layout.isErrorEnabled = true
+            layout.error = mensagem
+            if (primeiroLayoutComErro == null) {
+                primeiroLayoutComErro = layout
+                primeiroCampoComErro = editText
+            }
+        }
+
+        // Valida de cima para baixo para capturar o primeiro campo faltando
+        if (nomeAula.isEmpty()) {
+            marcarErro(layoutNomeAula, edtNomeAula, "Informe o nome da aula")
+        }
+
+        if (emailContato.isEmpty()) {
+            marcarErro(layoutEmailContato, edtEmailContato, "Informe o e-mail de contato")
+        } else if (!Patterns.EMAIL_ADDRESS.matcher(emailContato).matches()) {
+            marcarErro(layoutEmailContato, edtEmailContato, "Digite um e-mail válido")
+        }
+
+        if (professor.isEmpty()) {
+            marcarErro(layoutProfessor, edtProfessor, "Informe o nome do professor")
+        }
+
+        if (data.isEmpty()) {
+            marcarErro(layoutData, edtData, "Selecione a data da aula")
+        }
+
+        if (sala.isEmpty()) {
+            marcarErro(layoutSala, edtSala, "Informe a sala")
+        }
+
+        val quantidadePessoas = qtdTexto.toIntOrNull()
+        if (qtdTexto.isEmpty()) {
+            marcarErro(layoutQuantidadePessoas, edtQuantidadePessoas, "Informe a quantidade de vagas")
+        } else if (quantidadePessoas == null || quantidadePessoas <= 0) {
+            marcarErro(layoutQuantidadePessoas, edtQuantidadePessoas, "A quantidade deve ser maior que zero")
+        }
+
+        // Se faltou algum item, rola a tela até o primeiro campo em vermelho e foca nele
+        if (primeiroLayoutComErro != null) {
+            rolarAteCampo(scrollViewAula, primeiroLayoutComErro!!)
+            primeiroCampoComErro?.requestFocus()
+            return
+        }
+
+        // Todos os campos estão preenchidos: salva no Firestore
+        btnSalvar.isEnabled = false
+        btnSalvar.text = "Salvando..."
+
+        val dadosAula = hashMapOf(
+            "nomeAula" to nomeAula,
+            "emailContato" to emailContato,
+            "professor" to professor,
+            "data" to data,
+            "sala" to sala,
+            "quantidadePessoas" to quantidadePessoas!!,
+            "vagasDisponiveis" to quantidadePessoas,
+            "participantes" to emptyList<String>(),
+            "ativa" to true,
+            "dataCriacao" to FieldValue.serverTimestamp()
+        )
+
+        db.collection("AulasColetivas")
+            .add(dadosAula)
+            .addOnSuccessListener {
+                btnSalvar.isEnabled = true
+                btnSalvar.text = "Salvar"
+                abrirDialogSucesso()
+            }
+            .addOnFailureListener { e ->
+                btnSalvar.isEnabled = true
+                btnSalvar.text = "Salvar"
+                Toast.makeText(this, "Erro ao cadastrar aula: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun rolarAteCampo(scrollView: ScrollView, targetView: View) {
+        var distanciaTopo = 0
+        var viewAtual: View? = targetView
+
+        while (viewAtual != null && viewAtual != scrollView) {
+            distanciaTopo += viewAtual.top
+            viewAtual = viewAtual.parent as? View
+        }
+
+        val margemSuperior = (16 * resources.displayMetrics.density).toInt()
+        scrollView.post {
+            scrollView.smoothScrollTo(0, (distanciaTopo - margemSuperior).coerceAtLeast(0))
+        }
     }
 
     private fun abrirDialogSucesso() {
