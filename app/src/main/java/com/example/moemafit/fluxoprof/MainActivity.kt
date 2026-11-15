@@ -78,10 +78,11 @@ class MainActivity : AppCompatActivity() {
                                     val alunoDoc = alunoDocs.documents[0]
                                     val nomeDoAluno = alunoDoc.getString("Nome") ?: "Aluno"
                                     Toast.makeText(this, "Bem-vindo, $nomeDoAluno!", Toast.LENGTH_SHORT).show()
-                                    getSharedPreferences("sessao", MODE_PRIVATE)
-                                        .edit {
-                                            putString("email", emailDigitado)
-                                        }
+                                    getSharedPreferences("sessao", MODE_PRIVATE).edit {
+                                        putString("email", emailDigitado)
+                                            .putString("nome", nomeDoAluno)
+                                            .putString("id", alunoDoc.id)
+                                    }
                                     val intent = Intent(this, HomeAlunoActivity::class.java)
                                     startActivity(intent)
                                 } else {

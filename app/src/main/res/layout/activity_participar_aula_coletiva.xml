@@ -2,7 +2,6 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F4F8FB">
@@ -34,7 +33,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Detalhes da Aula"
+            android:text="Aulas Coletivas"
             android:textColor="#0A42E4"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -45,232 +44,45 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- ============================== -->
-    <!-- CONTEÚDO SCROLLÁVEL            -->
+    <!-- LISTA DE CARDS DAS AULAS       -->
     <!-- ============================== -->
-    <ScrollView
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerAulasColetivas"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:clipToPadding="false"
-        android:paddingBottom="24dp"
+        android:padding="16dp"
         android:scrollbars="none"
-        app:layout_constraintBottom_toTopOf="@+id/footer_participar"
-        app:layout_constraintTop_toBottomOf="@+id/toolbarLayout">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <!-- CARTÃO PRINCIPAL -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="20dp"
-                app:cardElevation="2dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <!-- ESPAÇO RESERVADO PARA A FOTO (Placeholder) -->
-                    <com.google.android.material.card.MaterialCardView
-                        android:layout_width="match_parent"
-                        android:layout_height="160dp"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="#E2E8F0"
-                        app:strokeWidth="1dp">
-
-                        <ImageView
-                            android:id="@+id/imgAula"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:background="#F9FAFC"
-                            android:scaleType="centerInside"
-                            android:src="@android:drawable/ic_menu_gallery"
-                            app:tint="#B0C4DE" />
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <!-- TÍTULO DA AULA -->
-                    <TextView
-                        android:id="@+id/txtNomeAula"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
-                        android:text="Spinning"
-                        android:textAlignment="center"
-                        android:textColor="#333333"
-                        android:textSize="24sp"
-                        android:textStyle="bold" />
-
-                    <!-- PROFESSOR COM ÍCONE (CENTRALIZADO) -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-
-                        <!-- Ícone de perfil cinza, combinando com o texto -->
-                        <ImageView
-                            android:layout_width="16dp"
-                            android:layout_height="16dp"
-                            android:src="@drawable/ic_person"
-                            app:tint="#888888" />
-
-                        <TextView
-                            android:id="@+id/txtProfessor"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:text="Prof. Marcio Lima"
-                            android:textColor="#888888"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <!-- ============================== -->
-                    <!-- LINHA DE ÍCONES (Data, Sala, Vagas) -->
-                    <!-- ============================== -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
-                        android:orientation="horizontal"
-                        android:weightSum="3">
-
-                        <!-- Data -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_calendar"
-                                app:tint="#0A42E4" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="18 Set"
-                                android:textColor="#555555"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <!-- Local / Sala -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_location"
-                                app:tint="#0A42E4" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="Sala 4"
-                                android:textColor="#555555"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-
-                        <!-- Vagas -->
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="28dp"
-                                android:layout_height="28dp"
-                                android:src="@drawable/ic_group"
-                                app:tint="#0A42E4" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:text="16/25"
-                                android:textColor="#555555"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-                        </LinearLayout>
-                    </LinearLayout>
-
-                    <!-- LINHA DIVISÓRIA -->
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginVertical="24dp"
-                        android:background="#EAEAEA" />
-
-                    <!-- DESCRIÇÃO -->
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Sobre a aula"
-                        android:textColor="#0A42E4"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/txtDescricao"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:lineSpacingExtra="4dp"
-                        android:text="O spinning foca principalmente na melhoria da aptidão cardiorrespiratória (condicionamento do coração e pulmões) e na tonificação dos membros inferiores (glúteos, quadríceps, coxas e panturrilhas)."
-                        android:textColor="#555555"
-                        android:textSize="15sp" />
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-        </LinearLayout>
-    </ScrollView>
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbarLayout" />
 
     <!-- ============================== -->
-    <!-- RODAPÉ FIXO COM O BOTÃO        -->
+    <!-- TEXTO QUANDO NÃO HÁ AULAS      -->
     <!-- ============================== -->
-    <LinearLayout
-        android:id="@+id/footer_participar"
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/txtSemAulas"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        android:elevation="8dp"
-        android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="16dp"
-        app:layout_constraintBottom_toBottomOf="parent">
+        android:layout_marginHorizontal="32dp"
+        android:gravity="center"
+        android:text="Não existe aulas coletivas criadas"
+        android:textColor="#888888"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbarLayout" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnParticipar"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:backgroundTint="#0A42E4"
-            android:text="Participar"
-            android:textSize="16sp"
-            android:textColor="#FFFFFF" />
-
-    </LinearLayout>
+    <!-- INDICADOR DE CARREGAMENTO -->
+    <ProgressBar
+        android:id="@+id/progressBarAulas"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="#0A42E4"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbarLayout" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
