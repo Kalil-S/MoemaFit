@@ -34,6 +34,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
     private lateinit var layoutData: TextInputLayout
     private lateinit var layoutSala: TextInputLayout
     private lateinit var layoutQuantidadePessoas: TextInputLayout
+    private lateinit var layoutSobreAula: TextInputLayout
 
     private lateinit var edtNomeAula: TextInputEditText
     private lateinit var edtEmailContato: TextInputEditText
@@ -41,6 +42,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
     private lateinit var edtData: TextInputEditText
     private lateinit var edtSala: TextInputEditText
     private lateinit var edtQuantidadePessoas: TextInputEditText
+    private lateinit var edtSobreAula: TextInputEditText
 
     private lateinit var btnSalvar: MaterialButton
 
@@ -61,6 +63,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
         layoutData = findViewById(R.id.layoutData)
         layoutSala = findViewById(R.id.layoutSala)
         layoutQuantidadePessoas = findViewById(R.id.layoutQuantidadePessoas)
+        layoutSobreAula = findViewById(R.id.layoutSobreAula)
 
         // Mapeamento dos EditTexts
         edtNomeAula = findViewById(R.id.edtNomeAula)
@@ -69,6 +72,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
         edtData = findViewById(R.id.edtData)
         edtSala = findViewById(R.id.edtSala)
         edtQuantidadePessoas = findViewById(R.id.edtQuantidadePessoas)
+        edtSobreAula = findViewById(R.id.edtSobreAula)
 
         btnSalvar = findViewById(R.id.btnSalvar)
 
@@ -112,7 +116,6 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             formato.timeZone = TimeZone.getTimeZone("UTC")
             edtData.setText(formato.format(Date(selecao)))
 
-            // Limpa o erro vermelho se a data estava faltando
             layoutData.error = null
             layoutData.isErrorEnabled = false
         }
@@ -127,6 +130,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
         val data = edtData.text.toString().trim()
         val sala = edtSala.text.toString().trim()
         val qtdTexto = edtQuantidadePessoas.text.toString().trim()
+        val sobreAula = edtSobreAula.text.toString().trim() // Pode ficar vazio
 
         var primeiroLayoutComErro: TextInputLayout? = null
         var primeiroCampoComErro: TextInputEditText? = null
@@ -140,7 +144,6 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             }
         }
 
-        // Valida de cima para baixo para capturar o primeiro campo faltando
         if (nomeAula.isEmpty()) {
             marcarErro(layoutNomeAula, edtNomeAula, "Informe o nome da aula")
         }
@@ -170,14 +173,12 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             marcarErro(layoutQuantidadePessoas, edtQuantidadePessoas, "A quantidade deve ser maior que zero")
         }
 
-        // Se faltou algum item, rola a tela até o primeiro campo em vermelho e foca nele
         if (primeiroLayoutComErro != null) {
             rolarAteCampo(scrollViewAula, primeiroLayoutComErro!!)
             primeiroCampoComErro?.requestFocus()
             return
         }
 
-        // Todos os campos estão preenchidos: salva no Firestore
         btnSalvar.isEnabled = false
         btnSalvar.text = "Salvando..."
 
@@ -189,6 +190,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             "sala" to sala,
             "quantidadePessoas" to quantidadePessoas!!,
             "vagasDisponiveis" to quantidadePessoas,
+            "sobreAula" to sobreAula,
             "participantes" to emptyList<String>(),
             "ativa" to true,
             "dataCriacao" to FieldValue.serverTimestamp()

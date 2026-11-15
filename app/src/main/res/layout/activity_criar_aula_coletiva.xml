@@ -179,6 +179,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
                         android:hint="Quantidade de pessoas">
 
                         <com.google.android.material.textfield.TextInputEditText
@@ -186,6 +187,24 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:inputType="number"
+                            android:textColor="#333333" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- Sobre a Aula -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutSobreAula"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="Sobre a aula">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtSobreAula"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top|start"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:minLines="3"
                             android:textColor="#333333" />
                     </com.google.android.material.textfield.TextInputLayout>
 
