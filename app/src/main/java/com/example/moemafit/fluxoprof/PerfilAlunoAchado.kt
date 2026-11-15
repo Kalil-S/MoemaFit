@@ -8,7 +8,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import com.example.moemafit.fluxoaluno.FichaAlunoAchadoActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
