@@ -23,6 +23,9 @@ import com.google.android.material.button.MaterialButton
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class ParticiparAulaColetivaActivity : AppCompatActivity() {
 
@@ -47,7 +50,8 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
         val sala: String = "",
         val quantidadePessoas: Int = 0,
         val sobreAula: String = "",
-        val participantes: List<String> = emptyList()
+        val participantes: List<String> = emptyList(),
+        val finalizada: Boolean = false
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -88,9 +92,6 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
         aulasListener?.remove()
     }
 
-    /**
-     * Recupera o e-mail e nome do aluno salvos no login (via Intent ou SharedPreferences "sessao")
-     */
     private fun carregarDadosAlunoSessao() {
         emailAlunoLogado = intent.getStringExtra("ALUNO_EMAIL")?.trim().orEmpty()
         nomeAlunoLogado = intent.getStringExtra("ALUNO_NOME")?.trim().orEmpty()
@@ -119,6 +120,30 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Retorna true apenas quando o dia da aula já passou (dias anteriores a hoje)
+     */
+    private fun aulaJaPassou(dataAulaStr: String): Boolean {
+        if (dataAulaStr.isBlank()) return false
+        return try {
+            val formato = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).apply {
+                isLenient = false
+            }
+            val dataAula = formato.parse(dataAulaStr) ?: return false
+
+            val hojeSemHora = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.time
+
+            dataAula.before(hojeSemHora)
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     private fun observarAulasColetivas() {
         progressBar.visibility = View.VISIBLE
         txtSemAulas.visibility = View.GONE
@@ -139,19 +164,30 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
                     for (doc in snapshots.documents) {
                         val participantesBruto = doc.get("participantes") as? List<*>
                         val participantes = participantesBruto?.mapNotNull { it?.toString() } ?: emptyList()
+                        val dataAula = doc.getString("data")?.trim() ?: ""
+                        val jaFinalizada = aulaJaPassou(dataAula)
+
+                        // Atualiza o campo "status" no Firestore caso a data tenha passado
+                        if (jaFinalizada && doc.getString("status") != "Finalizada") {
+                            doc.reference.update("status", "Finalizada")
+                        }
 
                         val aula = AulaColetiva(
                             id = doc.id,
                             nomeAula = doc.getString("nomeAula") ?: "Aula Coletiva",
                             professor = doc.getString("professor") ?: "",
-                            data = doc.getString("data") ?: "",
+                            data = dataAula,
                             sala = doc.getString("sala") ?: "",
                             quantidadePessoas = (doc.getLong("quantidadePessoas") ?: 0L).toInt(),
                             sobreAula = doc.getString("sobreAula") ?: "",
-                            participantes = participantes
+                            participantes = participantes,
+                            finalizada = jaFinalizada
                         )
                         listaAulas.add(aula)
                     }
+
+                    // Mantém as aulas disponíveis no topo e joga as finalizadas para o final
+                    listaAulas.sortBy { it.finalizada }
                 }
 
                 adapter.notifyDataSetChanged()
@@ -167,6 +203,8 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
     }
 
     private fun verificarEParticipar(aula: AulaColetiva) {
+        if (aula.finalizada) return
+
         if (emailAlunoLogado.isNotEmpty()) {
             registrarParticipacaoNoBanco(aula, emailAlunoLogado, nomeAlunoLogado, idAlunoLogado)
         } else {
@@ -273,9 +311,8 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
         emailAluno: String,
         botao: MaterialButton
     ) {
-        if (emailAluno.isEmpty()) return
+        if (aula.finalizada || emailAluno.isEmpty()) return
 
-        // Feedback visual imediato: botão vermelho com texto "Saindo..."
         botao.isEnabled = false
         botao.text = "Saindo..."
         botao.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#DC2626"))
@@ -361,30 +398,45 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
                 holder.txtSobreAula.visibility = View.GONE
             }
 
-            when {
-                jaParticipando -> {
-                    holder.btnParticipar.text = "Participando ✓"
-                    holder.btnParticipar.isEnabled = true
-                    holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
-                    holder.btnParticipar.setTextColor(Color.WHITE)
-                    holder.btnParticipar.setOnClickListener {
-                        onSairClick(aula, holder.btnParticipar)
+            if (aula.finalizada) {
+                // Card semitransparente e totalmente sem interação quando o dia da aula já passou
+                holder.itemView.alpha = 0.55f
+                holder.itemView.isClickable = false
+                holder.btnParticipar.text = "Finalizada"
+                holder.btnParticipar.isEnabled = false
+                holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#9E9E9E"))
+                holder.btnParticipar.setTextColor(Color.WHITE)
+                holder.btnParticipar.setOnClickListener(null)
+            } else {
+                // Restaura a opacidade normal caso o ViewHolder tenha sido reciclado
+                holder.itemView.alpha = 1.0f
+                holder.itemView.isClickable = true
+
+                when {
+                    jaParticipando -> {
+                        holder.btnParticipar.text = "Participando ✓"
+                        holder.btnParticipar.isEnabled = true
+                        holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#16A34A"))
+                        holder.btnParticipar.setTextColor(Color.WHITE)
+                        holder.btnParticipar.setOnClickListener {
+                            onSairClick(aula, holder.btnParticipar)
+                        }
                     }
-                }
-                lotada -> {
-                    holder.btnParticipar.text = "Vagas esgotadas"
-                    holder.btnParticipar.isEnabled = false
-                    holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#BDBDBD"))
-                    holder.btnParticipar.setTextColor(Color.WHITE)
-                    holder.btnParticipar.setOnClickListener(null)
-                }
-                else -> {
-                    holder.btnParticipar.text = "Participar"
-                    holder.btnParticipar.isEnabled = true
-                    holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0A42E4"))
-                    holder.btnParticipar.setTextColor(Color.WHITE)
-                    holder.btnParticipar.setOnClickListener {
-                        onParticiparClick(aula)
+                    lotada -> {
+                        holder.btnParticipar.text = "Vagas esgotadas"
+                        holder.btnParticipar.isEnabled = false
+                        holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#BDBDBD"))
+                        holder.btnParticipar.setTextColor(Color.WHITE)
+                        holder.btnParticipar.setOnClickListener(null)
+                    }
+                    else -> {
+                        holder.btnParticipar.text = "Participar"
+                        holder.btnParticipar.isEnabled = true
+                        holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#0A42E4"))
+                        holder.btnParticipar.setTextColor(Color.WHITE)
+                        holder.btnParticipar.setOnClickListener {
+                            onParticiparClick(aula)
+                        }
                     }
                 }
             }
