@@ -1,8 +1,12 @@
 package com.example.moemafit.fluxoaluno
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
-import android.view.Gravity
+import android.os.CountDownTimer
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -10,47 +14,34 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.firestore.FirebaseFirestore
 
 class EmTreinoAlunoActivity : AppCompatActivity() {
 
-    private val treinosData = mapOf(
-        "A" to listOf(
-            Triple("Cadeira Extensora", 3, "12x"),
-            Triple("Cadeira Flexora", 3, "12x"),
-            Triple("Cadeira Abdutora", 3, "12x"),
-            Triple("Puxador Triangular", 3, "12x")
-        ),
-        "B" to listOf(
-            Triple("Supino Reto", 4, "10x"),
-            Triple("Puxada Alta", 3, "12x"),
-            Triple("Desenvolvimento", 3, "10x")
-        ),
-        "C" to listOf(
-            Triple("Prancha Abdominal", 3, "1 min"),
-            Triple("Esteira (Cardio)", 1, "20 min")
-        )
+    private data class Exercicio(
+        val nome: String,
+        val series: Int,
+        val repeticoes: Int,
+        val carga: Double,
+        val descanso: String,
+        val descansoSeg: Int
     )
 
-    private var treinoAtualKey = "A"
-    private var exercicioSelecionadoIndex = 0
+    private val db = FirebaseFirestore.getInstance()
 
-    private lateinit var txtNomeExercicioAtivo: TextView
-    private lateinit var layoutListaOutrosExercicios: LinearLayout
-    private lateinit var txtTituloTreinoTopo: TextView
+    private var treinoAtualKey = "A"
+    private var exercicios: List<Exercicio> = emptyList()
+    private var indiceAtual = 0
+    private var timer: CountDownTimer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_em_treino_aluno)
 
         treinoAtualKey = intent.getStringExtra("TREINO_SELECIONADO") ?: "A"
+        findViewById<TextView>(R.id.txtTituloTreinoTopo).text = "Em Treino - Treino $treinoAtualKey"
 
-        txtNomeExercicioAtivo = findViewById(R.id.txtNomeExercicioAtivo)
-        layoutListaOutrosExercicios = findViewById(R.id.layoutListaOutrosExercicios)
-        txtTituloTreinoTopo = findViewById(R.id.txtTituloTreinoTopo)
-
-        txtTituloTreinoTopo.text = "Em Treino - Treino $treinoAtualKey"
-
-        // --- 1. Botão Voltar (Seta superior esquerda) -> Retorna para "Minha Ficha" ---
+        // Voltar -> Minha Ficha
         findViewById<ImageButton>(R.id.btnVoltarEmTreino)?.setOnClickListener {
             val intent = Intent(this, MinhaFichaAlunoActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -58,94 +49,180 @@ class EmTreinoAlunoActivity : AppCompatActivity() {
             finish()
         }
 
-        // --- 2. Botão Problemas? -> Abre a "FeedbackAlunoActivity" ---
+        // Problemas? -> Feedback
         findViewById<MaterialButton>(R.id.btnProblemas)?.setOnClickListener {
-            val intent = Intent(this, FeedbackAlunoActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, FeedbackAlunoActivity::class.java))
         }
 
-        // --- 3. Botão Finalizar -> Abre a tela de Treino Concluído ---
-        findViewById<MaterialButton>(R.id.btnFinalizarTreino)?.setOnClickListener {
-            Toast.makeText(this, "Treino $treinoAtualKey concluído com sucesso!", Toast.LENGTH_SHORT).show()
+        // Próximo exercício
+        findViewById<MaterialButton>(R.id.btnProximoExercicio)?.setOnClickListener {
+            if (indiceAtual < exercicios.lastIndex) selecionarExercicio(indiceAtual + 1)
+        }
 
-            // Vai para a tela de parabéns/concluído
-            val intent = Intent(this, TreinoConcluidoActivity::class.java)
-            startActivity(intent)
+        // Finalizar -> Treino concluído
+        findViewById<MaterialButton>(R.id.btnFinalizarTreino)?.setOnClickListener {
+            timer?.cancel()
+            Toast.makeText(this, "Treino $treinoAtualKey concluído com sucesso!", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, TreinoConcluidoActivity::class.java))
             finish()
         }
 
-        carregarInterfaceTreino()
+        carregarTreino()
     }
 
-    private fun carregarInterfaceTreino() {
-        val listaExercicios = treinosData[treinoAtualKey] ?: return
-        if (exercicioSelecionadoIndex >= listaExercicios.size) {
-            exercicioSelecionadoIndex = 0
+    @Suppress("UNCHECKED_CAST")
+    private fun carregarTreino() {
+        val alunoId = intent.getStringExtra("ALUNO_ID")
+        val fichaId = intent.getStringExtra("FICHA_ID")
+
+        if (alunoId.isNullOrBlank() || fichaId.isNullOrBlank()) {
+            mostrarStatus("Não foi possível identificar a ficha. Volte e tente novamente.")
+            return
         }
 
-        // Atualizar o exercício em destaque no topo
-        val ativo = listaExercicios[exercicioSelecionadoIndex]
-        txtNomeExercicioAtivo.text = ativo.first
+        db.collection("Alunos")
+            .document(alunoId)
+            .collection("Fichas")
+            .document(fichaId)
+            .get()
+            .addOnSuccessListener { doc ->
+                val lista = doc.get("treino$treinoAtualKey") as? List<Map<String, Any>> ?: emptyList()
 
-        // Preencher a lista inferior com os restantes exercícios
-        layoutListaOutrosExercicios.removeAllViews()
+                exercicios = lista.map { ex ->
+                    Exercicio(
+                        nome = ex["nome"]?.toString().orEmpty(),
+                        series = ((ex["series"] as? Number)?.toInt() ?: 1).coerceAtLeast(1),
+                        repeticoes = (ex["repeticoes"] as? Number)?.toInt() ?: 0,
+                        carga = (ex["carga"] as? Number)?.toDouble() ?: 0.0,
+                        descanso = ex["descanso"]?.toString().orEmpty(),
+                        descansoSeg = (ex["descansoSegundos"] as? Number)?.toInt() ?: 0
+                    )
+                }
 
-        for ((index, exercicio) in listaExercicios.withIndex()) {
-            if (index == exercicioSelecionadoIndex) continue
+                if (exercicios.isEmpty()) {
+                    mostrarStatus("Este treino não tem exercícios.")
+                    return@addOnSuccessListener
+                }
 
-            val row = LinearLayout(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { setMargins(0, 6, 0, 6) }
-                orientation = LinearLayout.HORIZONTAL
-                setPadding(8, 10, 8, 10)
-                isClickable = true
-                isFocusable = true
+                findViewById<View>(R.id.txtStatusTreino).visibility = View.GONE
+                selecionarExercicio(0)
             }
-
-            val tvNome = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 2.2f)
-                text = exercicio.first
-                setTextColor(resources.getColor(android.R.color.white, theme))
-                textSize = 14f
+            .addOnFailureListener { e ->
+                mostrarStatus("Erro ao carregar o treino: ${e.message}")
             }
+    }
 
-            val tvSeries = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.8f)
-                text = exercicio.second.toString()
-                setTextColor(resources.getColor(android.R.color.white, theme))
-                textSize = 14f
-                gravity = Gravity.CENTER
+    private fun selecionarExercicio(indice: Int) {
+        timer?.cancel()
+        indiceAtual = indice
+        val ex = exercicios[indice]
+
+        findViewById<View>(R.id.cardExercicioAtual).visibility = View.VISIBLE
+        findViewById<TextView>(R.id.txtNomeExercicioAtivo).text = ex.nome
+        findViewById<TextView>(R.id.txtCargaAtiva).text =
+            if (ex.carga > 0) "Carga: ${formatarNumero(ex.carga)} kg" else "Sem carga definida"
+        findViewById<TextView>(R.id.txtTimerDescanso).visibility = View.GONE
+
+        findViewById<View>(R.id.btnProximoExercicio).visibility =
+            if (indice < exercicios.lastIndex) View.VISIBLE else View.GONE
+
+        montarSeries(ex)
+        montarOutrosExercicios()
+    }
+
+    // Uma caixa por série. Tocar marca como feita e inicia o descanso.
+    private fun montarSeries(ex: Exercicio) {
+        val container = findViewById<LinearLayout>(R.id.layoutSeries)
+        container.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+
+        for (numero in 1..ex.series) {
+            val linha = inflater.inflate(R.layout.activity_item_serie_treino, container, false)
+            linha.findViewById<TextView>(R.id.txtSerieNumero).text = "${numero}º Série"
+            linha.findViewById<TextView>(R.id.txtSerieReps).text = "${ex.repeticoes}x"
+            linha.findViewById<TextView>(R.id.txtSerieDescanso).text =
+                if (ex.descansoSeg > 0) "Des ${ex.descanso}" else "Sem descanso"
+
+            var feita = false
+            linha.setOnClickListener {
+                feita = !feita
+                linha.backgroundTintList = ColorStateList.valueOf(
+                    if (feita) Color.parseColor("#C8E6C9") else Color.WHITE
+                )
+                if (feita && ex.descansoSeg > 0 && numero < ex.series) {
+                    iniciarDescanso(ex.descansoSeg)
+                } else {
+                    timer?.cancel()
+                    findViewById<View>(R.id.txtTimerDescanso).visibility = View.GONE
+                }
             }
-
-            val tvRep = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.8f)
-                text = exercicio.third
-                setTextColor(resources.getColor(android.R.color.white, theme))
-                textSize = 14f
-                gravity = Gravity.CENTER
-            }
-
-            val tvDesc = TextView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.2f)
-                text = "30 Seg"
-                setTextColor(resources.getColor(android.R.color.white, theme))
-                textSize = 14f
-                gravity = Gravity.END
-            }
-
-            row.addView(tvNome)
-            row.addView(tvSeries)
-            row.addView(tvRep)
-            row.addView(tvDesc)
-
-            row.setOnClickListener {
-                exercicioSelecionadoIndex = index
-                carregarInterfaceTreino()
-            }
-
-            layoutListaOutrosExercicios.addView(row)
+            container.addView(linha)
         }
+    }
+
+    private fun iniciarDescanso(segundos: Int) {
+        timer?.cancel()
+        val txt = findViewById<TextView>(R.id.txtTimerDescanso)
+        txt.visibility = View.VISIBLE
+
+        timer = object : CountDownTimer(segundos * 1000L, 1000L) {
+            override fun onTick(restanteMs: Long) {
+                val s = (restanteMs / 1000).toInt()
+                txt.text = "Descanso: %d:%02d".format(s / 60, s % 60)
+            }
+
+            override fun onFinish() {
+                txt.text = "Descanso finalizado! Próxima série"
+            }
+        }.start()
+    }
+
+    // Lista os outros exercícios; tocar troca o exercício atual
+    private fun montarOutrosExercicios() {
+        val card = findViewById<View>(R.id.cardOutrosExercicios)
+        val container = findViewById<LinearLayout>(R.id.layoutListaOutrosExercicios)
+        container.removeAllViews()
+
+        if (exercicios.size <= 1) {
+            card.visibility = View.GONE
+            return
+        }
+        card.visibility = View.VISIBLE
+
+        val inflater = LayoutInflater.from(this)
+        exercicios.forEachIndexed { i, ex ->
+            if (i == indiceAtual) return@forEachIndexed
+
+            val linha = inflater.inflate(R.layout.activity_item_exercicio_aluno, container, false)
+            linha.findViewById<TextView>(R.id.txtNomeExercicio).text = ex.nome
+            linha.findViewById<TextView>(R.id.txtSeries).text = ex.series.toString()
+            linha.findViewById<TextView>(R.id.txtRepeticoes).text = ex.repeticoes.toString()
+            linha.findViewById<TextView>(R.id.txtCarga).text =
+                if (ex.carga > 0) "${formatarNumero(ex.carga)} kg" else "-"
+            linha.findViewById<TextView>(R.id.txtDescanso).text =
+                if (ex.descansoSeg > 0) ex.descanso else "-"
+
+            linha.setOnClickListener { selecionarExercicio(i) }
+            container.addView(linha)
+        }
+    }
+
+    private fun formatarNumero(valor: Double): String {
+        return if (valor % 1.0 == 0.0) valor.toInt().toString()
+        else valor.toString().replace('.', ',')
+    }
+
+    private fun mostrarStatus(mensagem: String) {
+        findViewById<View>(R.id.cardExercicioAtual).visibility = View.GONE
+        findViewById<View>(R.id.cardOutrosExercicios).visibility = View.GONE
+        findViewById<TextView>(R.id.txtStatusTreino).apply {
+            text = mensagem
+            visibility = View.VISIBLE
+        }
+    }
+
+    override fun onDestroy() {
+        timer?.cancel()
+        super.onDestroy()
     }
 }
