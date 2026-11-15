@@ -137,7 +137,7 @@ class EmTreinoAlunoActivity : AppCompatActivity() {
         val inflater = LayoutInflater.from(this)
 
         for (numero in 1..ex.series) {
-            val linha = inflater.inflate(R.layout.activity_item_serie_treino, container, false)
+            val linha = inflater.inflate(R.layout.item_serie_treino, container, false)
             linha.findViewById<TextView>(R.id.txtSerieNumero).text = "${numero}º Série"
             linha.findViewById<TextView>(R.id.txtSerieReps).text = "${ex.repeticoes}x"
             linha.findViewById<TextView>(R.id.txtSerieDescanso).text =
@@ -193,7 +193,7 @@ class EmTreinoAlunoActivity : AppCompatActivity() {
         exercicios.forEachIndexed { i, ex ->
             if (i == indiceAtual) return@forEachIndexed
 
-            val linha = inflater.inflate(R.layout.activity_item_exercicio_aluno, container, false)
+            val linha = inflater.inflate(R.layout.item_exercicio_aluno, container, false)
             linha.findViewById<TextView>(R.id.txtNomeExercicio).text = ex.nome
             linha.findViewById<TextView>(R.id.txtSeries).text = ex.series.toString()
             linha.findViewById<TextView>(R.id.txtRepeticoes).text = ex.repeticoes.toString()

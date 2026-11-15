@@ -134,7 +134,7 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
 
         val inflater = LayoutInflater.from(this)
         for (ex in exercicios) {
-            val linha = inflater.inflate(R.layout.activity_item_exercicio_aluno, container, false)
+            val linha = inflater.inflate(R.layout.item_exercicio_aluno, container, false)
 
             val series = (ex["series"] as? Number)?.toInt() ?: 0
             val reps = (ex["repeticoes"] as? Number)?.toInt() ?: 0

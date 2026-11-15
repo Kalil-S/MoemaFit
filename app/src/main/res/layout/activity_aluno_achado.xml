@@ -163,6 +163,29 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
+            <!-- LISTA DINÂMICA DE FICHAS -->
+            <LinearLayout
+                android:id="@+id/container_fichas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- BOTÃO CRIAR NOVA FICHA (Quando já existem fichas) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_nova_ficha"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="16dp"
+                android:backgroundTint="#0A42E4"
+                android:text="Criar nova ficha"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_input_add"
+                app:iconGravity="textStart"
+                app:iconTint="#FFFFFF" />
+
             <!-- CARTÃO 1: FICHA ATIVA (Escondido por padrão) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_ficha_ativa"

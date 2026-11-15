@@ -1,17 +1,24 @@
 package com.example.moemafit.fluxoprof
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class PerfilAlunoAchadoActivity : AppCompatActivity() {
 
@@ -23,22 +30,11 @@ class PerfilAlunoAchadoActivity : AppCompatActivity() {
     private lateinit var txtPeso: TextView
     private lateinit var txtValidade: TextView
 
-    private lateinit var cardFicha: MaterialCardView
+    private lateinit var containerFichas: LinearLayout
     private lateinit var cardEmptyState: MaterialCardView
+    private lateinit var btnNovaFicha: MaterialButton
 
     private var alunoId: String? = null
-
-    private val fichaLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK && result.data?.getBooleanExtra("ficha_excluida", false) == true) {
-            mostrarSemFicha()
-        }
-    }
-
-    private val criarFichaLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.resultCode == RESULT_OK && result.data?.getBooleanExtra("ficha_criada", false) == true) {
-            mostrarComFicha()
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,29 +46,32 @@ class PerfilAlunoAchadoActivity : AppCompatActivity() {
         txtPeso = findViewById(R.id.txt_peso_perfil)
         txtValidade = findViewById(R.id.txt_validade_perfil)
 
-        cardFicha = findViewById(R.id.card_ficha_ativa)
+        containerFichas = findViewById(R.id.container_fichas)
         cardEmptyState = findViewById(R.id.card_empty_state_fichas)
+        btnNovaFicha = findViewById(R.id.btn_nova_ficha)
 
-        findViewById<ImageButton>(R.id.btn_voltar_detalhes_coletiva).setOnClickListener {
-            finish()
-        }
-
-        cardFicha.setOnClickListener {
-            fichaLauncher.launch(Intent(this, FichaAlunoAchadoActivity::class.java))
-        }
+        findViewById<ImageButton>(R.id.btn_voltar_detalhes_coletiva).setOnClickListener { finish() }
 
         findViewById<MaterialButton>(R.id.btn_criar_ficha_empty).setOnClickListener {
-            criarFichaLauncher.launch(Intent(this, CriarFicha::class.java))
+            startActivity(Intent(this, CriarFicha::class.java))
+        }
+        btnNovaFicha.setOnClickListener {
+            startActivity(Intent(this, CriarFicha::class.java))
         }
 
-        // Recupera o ID do aluno passado pela tela de busca
         alunoId = intent.getStringExtra("ALUNO_ID")
-
-        if (alunoId != null) {
-            carregarDadosDoAluno(alunoId!!)
-        } else {
+        if (alunoId == null) {
             Toast.makeText(this, "Erro ao recuperar dados do aluno.", Toast.LENGTH_SHORT).show()
             finish()
+        }
+    }
+
+    // Recarrega ao voltar de CriarFicha ou da tela da ficha
+    override fun onResume() {
+        super.onResume()
+        alunoId?.let {
+            carregarDadosDoAluno(it)
+            carregarFichas(it)
         }
     }
 
@@ -82,23 +81,6 @@ class PerfilAlunoAchadoActivity : AppCompatActivity() {
                 if (document != null && document.exists()) {
                     txtNome.text = document.getString("Nome") ?: "Nome não informado"
                     txtEmail.text = document.getString("Email") ?: "Email não informado"
-
-                    // Puxa dados físicos/metas (se estiver vazio no banco, deixa "--")
-                    val objetivo = document.getString("Objetivo")
-                    val peso = document.getString("Peso")
-                    val validade = document.getString("Validade")
-
-                    txtObjetivo.text = if (objetivo.isNullOrEmpty()) "--" else objetivo
-                    txtPeso.text = if (peso.isNullOrEmpty()) "--" else peso
-                    txtValidade.text = if (validade.isNullOrEmpty()) "--" else validade
-
-                    val temFicha = document.getBoolean("temFichaAtiva") ?: false
-
-                    if (temFicha) {
-                        mostrarComFicha()
-                    } else {
-                        mostrarSemFicha()
-                    }
                 }
             }
             .addOnFailureListener {
@@ -106,13 +88,83 @@ class PerfilAlunoAchadoActivity : AppCompatActivity() {
             }
     }
 
-    private fun mostrarSemFicha() {
-        cardFicha.visibility = View.GONE
-        cardEmptyState.visibility = View.VISIBLE
+    // Lista todas as fichas, da mais nova para a mais antiga. A primeira é a ativa.
+    private fun carregarFichas(id: String) {
+        db.collection("Alunos")
+            .document(id)
+            .collection("Fichas")
+            .orderBy("dataCriacao", Query.Direction.DESCENDING)
+            .get()
+            .addOnSuccessListener { fichas ->
+                containerFichas.removeAllViews()
+
+                if (fichas.isEmpty) {
+                    preencherResumo(null)
+                    containerFichas.visibility = View.GONE
+                    btnNovaFicha.visibility = View.GONE
+                    cardEmptyState.visibility = View.VISIBLE
+                    return@addOnSuccessListener
+                }
+
+                containerFichas.visibility = View.VISIBLE
+                btnNovaFicha.visibility = View.VISIBLE
+                cardEmptyState.visibility = View.GONE
+
+                preencherResumo(fichas.documents[0])
+
+                val inflater = LayoutInflater.from(this)
+                val formato = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+
+                fichas.documents.forEachIndexed { indice, ficha ->
+                    val ativa = indice == 0
+                    val item = inflater.inflate(R.layout.item_ficha_professor, containerFichas, false)
+
+                    item.findViewById<TextView>(R.id.txtNomeFichaItem).text =
+                        ficha.getString("nomeFicha")?.takeIf { it.isNotBlank() } ?: "Ficha sem nome"
+
+                    val criada = ficha.getTimestamp("dataCriacao")?.toDate()?.let { formato.format(it) } ?: "--"
+                    val validade = ficha.getString("validade")?.takeIf { it.isNotBlank() } ?: "--"
+                    item.findViewById<TextView>(R.id.txtDatasFichaItem).text =
+                        "Criada em $criada  •  Validade: $validade"
+
+                    item.findViewById<TextView>(R.id.txtStatusFichaItem).apply {
+                        text = if (ativa) "Ativa" else "Inativa"
+                        backgroundTintList = ColorStateList.valueOf(
+                            Color.parseColor(if (ativa) "#1E8E3E" else "#9E9E9E")
+                        )
+                    }
+
+                    item.setOnClickListener {
+                        val intent = Intent(this, FichaAlunoAchadoActivity::class.java)
+                        intent.putExtra("ALUNO_ID", id)
+                        intent.putExtra("FICHA_ID", ficha.id)
+                        startActivity(intent)
+                    }
+
+                    containerFichas.addView(item)
+                }
+            }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Erro ao buscar fichas: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
     }
 
-    private fun mostrarComFicha() {
-        cardFicha.visibility = View.VISIBLE
-        cardEmptyState.visibility = View.GONE
+    // Objetivo, peso e validade vêm da ficha ativa
+    private fun preencherResumo(fichaAtiva: DocumentSnapshot?) {
+        if (fichaAtiva == null) {
+            txtObjetivo.text = "--"
+            txtPeso.text = "--"
+            txtValidade.text = "--"
+            return
+        }
+
+        txtObjetivo.text = fichaAtiva.getString("objetivo")?.takeIf { it.isNotBlank() } ?: "--"
+        txtValidade.text = fichaAtiva.getString("validade")?.takeIf { it.isNotBlank() } ?: "--"
+
+        val peso = fichaAtiva.getDouble("pesoAluno") ?: 0.0
+        txtPeso.text = if (peso > 0) {
+            val texto = if (peso % 1.0 == 0.0) peso.toInt().toString() else peso.toString().replace('.', ',')
+            "$texto kg"
+        } else "--"
     }
 }
