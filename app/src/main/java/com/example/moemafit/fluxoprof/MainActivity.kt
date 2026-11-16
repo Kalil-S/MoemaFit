@@ -65,6 +65,12 @@ class MainActivity : AppCompatActivity() {
 
                         Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT).show()
 
+                        // Guarda quem é o professor logado (vale para admin e para qualquer outro)
+                        getSharedPreferences("sessao", MODE_PRIVATE).edit {
+                            putString("professorId", professorDoc.id)
+                            putString("professorEmail", emailDigitado)
+                        }
+
                         val intent = Intent(this, HomeProf::class.java)
                         startActivity(intent)
 
