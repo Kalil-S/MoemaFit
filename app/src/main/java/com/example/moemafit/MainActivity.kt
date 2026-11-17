@@ -60,7 +60,6 @@ class MainActivity : AppCompatActivity() {
                         // ACHOU UM PROFESSOR!
                         val professorDoc = profDocs.documents[0]
                         val nomeDoProfessor = professorDoc.getString("Nome") ?: "Professor"
-                        SessionManager.limpar(this)
 
                         Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT).show()
 
@@ -76,7 +75,14 @@ class MainActivity : AppCompatActivity() {
                                 if (!alunoDocs.isEmpty) {
                                     val alunoDoc = alunoDocs.documents[0]
                                     val nomeDoAluno = alunoDoc.getString("Nome") ?: "Aluno"
-                                    SessionManager.salvarAluno(this, alunoDoc.id)
+
+                                    // Guarda quem entrou, para outras telas (ex.: feedback) saberem o aluno
+                                    getSharedPreferences("sessao_moemafit", MODE_PRIVATE).edit()
+                                        .putString("aluno_id", alunoDoc.id)
+                                        .putString("aluno_nome", nomeDoAluno)
+                                        .putString("aluno_email", alunoDoc.getString("Email") ?: "")
+                                        .apply()
+
                                     Toast.makeText(this, "Bem-vindo, $nomeDoAluno!", Toast.LENGTH_SHORT).show()
                                     val intent = Intent(this, HomeAlunoActivity::class.java)
                                     startActivity(intent)
