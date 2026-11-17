@@ -72,6 +72,11 @@ class CalendarioAlunoActivity : AppCompatActivity() {
             atualizarCalendario()
         }
 
+        // 6. Botão da loja de pontos
+        findViewById<View>(R.id.btnPontos)?.setOnClickListener {
+            startActivity(Intent(this, PontosAlunoActivity::class.java))
+        }
+
         // Desenha imediatamente no mês/ano atual enquanto busca o Firebase
         atualizarCalendario()
     }

@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import com.example.moemafit.fluxoprof.MainActivity
 import com.example.moemafit.R
 
@@ -35,12 +36,6 @@ class MenuAlunoActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        // Redireciona para o Calendário do Aluno (Aulas Coletivas)
-        findViewById<View>(R.id.itemAulaColetiva).setOnClickListener {
-            val intent = Intent(this, CalendarioAlunoActivity::class.java)
-            startActivity(intent)
-        }
-
         // Botão Sair - Abre o pop-up customizado do aluno
         findViewById<View>(R.id.itemSair).setOnClickListener { mostrarPopupSair() }
     }
@@ -51,9 +46,12 @@ class MenuAlunoActivity : AppCompatActivity() {
         // Aponta para o XML exato do pop-up de sair do aluno
         dialog.setContentView(R.layout.dialog_confirmar_sair_aluno)
 
-        // Botão "Sim" -> Limpa o histórico, fecha as telas e volta para o MainActivity (Login)
+        // Botão "Sim" -> Limpa a sessão (desliga o "lembrar de mim"), limpa o histórico e volta para o Login
         dialog.findViewById<View>(R.id.btnSimSairConta)?.setOnClickListener {
             dialog.dismiss()
+
+            getSharedPreferences("sessao", MODE_PRIVATE).edit { clear() }
+
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)

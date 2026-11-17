@@ -118,49 +118,7 @@
                         android:layout_marginHorizontal="24dp"
                         android:background="#EAEAEA" />
 
-                    <!-- ITEM 2: AULA COLETIVA -->
-                    <LinearLayout
-                        android:id="@+id/itemAulaColetiva"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="?attr/selectableItemBackground"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:paddingHorizontal="24dp"
-                        android:paddingVertical="20dp">
-
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/haltere"
-                            app:tint="#0A42E4" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="20dp"
-                            android:layout_weight="1"
-                            android:text="Aulas Coletivas"
-                            android:textColor="#333333"
-                            android:textSize="18sp" />
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:src="@android:drawable/ic_media_next"
-                            app:tint="#B0C4DE" />
-                    </LinearLayout>
-
-                    <!-- LINHA DIVISÓRIA -->
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginHorizontal="24dp"
-                        android:background="#EAEAEA" />
-
-                    <!-- ITEM 3: CONFIGURAÇÕES -->
+                    <!-- ITEM 2: CONFIGURAÇÕES -->
                     <LinearLayout
                         android:id="@+id/itemConfig"
                         android:layout_width="match_parent"
@@ -202,7 +160,7 @@
                         android:layout_marginHorizontal="24dp"
                         android:background="#EAEAEA" />
 
-                    <!-- ITEM 4: FEEDBACK -->
+                    <!-- ITEM 3: FEEDBACK -->
                     <LinearLayout
                         android:id="@+id/itemFeedback"
                         android:layout_width="match_parent"
@@ -245,7 +203,7 @@
                         android:layout_marginHorizontal="24dp"
                         android:background="#EAEAEA" />
 
-                    <!-- ITEM 5: SAIR (Com cor de alerta vermelha) -->
+                    <!-- ITEM 4: SAIR (Com cor de alerta vermelha) -->
                     <LinearLayout
                         android:id="@+id/itemSair"
                         android:layout_width="match_parent"
