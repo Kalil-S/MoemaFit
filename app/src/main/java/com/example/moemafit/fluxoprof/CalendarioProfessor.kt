@@ -42,7 +42,7 @@ class CalendarioProfessor : AppCompatActivity() {
         gridViewCalendario = findViewById(R.id.gridViewCalendario)
 
         // Navegação da toolbar e rodapé (se presentes no layout)
-        findViewById<View>(R.id.btn_voltar)?.setOnClickListener { finish() }
+        findViewById<View>(R.id.btn_voltar_detalhes_coletiva)?.setOnClickListener { finish() }
         findViewById<View>(R.id.imgMenu)?.setOnClickListener {
             startActivity(Intent(this, MenuActivity::class.java))
         }
