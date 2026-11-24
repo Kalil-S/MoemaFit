@@ -41,31 +41,31 @@ class CalendarioProfessor : AppCompatActivity() {
         txtMesAno = findViewById(R.id.txtMesAno)
         gridViewCalendario = findViewById(R.id.gridViewCalendario)
 
-        // Navegação da toolbar e rodapé (se presentes no layout)
-        findViewById<View>(R.id.btn_voltar_detalhes_coletiva)?.setOnClickListener { finish() }
-        findViewById<View>(R.id.imgMenu)?.setOnClickListener {
+        // Menu do topo
+        findViewById<ImageButton>(R.id.imgMenu).setOnClickListener {
             startActivity(Intent(this, MenuActivity::class.java))
         }
-        findViewById<View>(R.id.btn_nav_aula_coletiva)?.setOnClickListener {
+
+        // Menu inferior (ids do XML: menuAulaColetiva, menuCriarFicha, menuCadastrar, menuOpcoes)
+        findViewById<View>(R.id.menuAulaColetiva).setOnClickListener {
             startActivity(Intent(this, CriarAulaColetivaActivity::class.java))
         }
-        findViewById<View>(R.id.btn_criarFicha)?.setOnClickListener {
+        findViewById<View>(R.id.menuCriarFicha).setOnClickListener {
             startActivity(Intent(this, CriarFicha::class.java))
         }
-        findViewById<View>(R.id.btn_cadastrar)?.setOnClickListener {
+        findViewById<View>(R.id.menuCadastrar).setOnClickListener {
             startActivity(Intent(this, PreCadastroAluno::class.java))
         }
-        findViewById<View>(R.id.btn_nav_buscar)?.setOnClickListener {
-            startActivity(Intent(this, BuscarAlunoActivity::class.java))
+        findViewById<View>(R.id.menuOpcoes).setOnClickListener {
+            startActivity(Intent(this, MenuActivity::class.java))
         }
 
-        // Navegação de Meses (< e >)
-        findViewById<ImageButton>(R.id.btnMesAnterior)?.setOnClickListener {
+        // Navegação de meses
+        findViewById<ImageButton>(R.id.btnMesAnterior).setOnClickListener {
             calendarAtual.add(Calendar.MONTH, -1)
             atualizarCalendario()
         }
-
-        findViewById<ImageButton>(R.id.btnMesProximo)?.setOnClickListener {
+        findViewById<ImageButton>(R.id.btnMesProximo).setOnClickListener {
             calendarAtual.add(Calendar.MONTH, 1)
             atualizarCalendario()
         }
