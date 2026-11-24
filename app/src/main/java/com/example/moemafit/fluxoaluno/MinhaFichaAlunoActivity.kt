@@ -12,7 +12,6 @@ import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Query
 
 class MinhaFichaAlunoActivity : AppCompatActivity() {
 
@@ -47,7 +46,7 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    // 1) pega o e-mail salvo no login  2) acha o aluno  3) pega a ficha mais recente  4) monta a tela
+    // 1) pega o e-mail salvo no login  2) acha o aluno  3) pega a ficha marcada como ativa  4) monta a tela
     private fun carregarFicha() {
         val emailLogado = intent.getStringExtra("EMAIL")
             ?: getSharedPreferences("sessao", MODE_PRIVATE).getString("email", null)
@@ -72,15 +71,20 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
                 db.collection("Alunos")
                     .document(id)
                     .collection("Fichas")
-                    .orderBy("dataCriacao", Query.Direction.DESCENDING)
-                    .limit(1)
+                    .whereEqualTo("ativa", true)
                     .get()
                     .addOnSuccessListener { fichas ->
-                        if (fichas.isEmpty) {
-                            mostrarStatus("Você ainda não recebeu nenhuma ficha.")
+                        val ficha = fichas.documents.maxByOrNull { doc ->
+                            val alteracao = doc.getTimestamp("dataAlteracao")?.seconds ?: 0L
+                            val criacao = doc.getTimestamp("dataCriacao")?.seconds ?: 0L
+                            maxOf(alteracao, criacao)
+                        }
+
+                        if (ficha == null) {
+                            mostrarStatus("Você não possui nenhuma ficha ativa no momento.")
                             return@addOnSuccessListener
                         }
-                        val ficha = fichas.documents[0]
+
                         fichaId = ficha.id
                         preencherTela(ficha)
                     }
@@ -121,18 +125,23 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
     // Retorna true se o treino tem exercícios
     @Suppress("UNCHECKED_CAST")
     private fun montarTreino(ficha: DocumentSnapshot, campo: String, cardId: Int, containerId: Int): Boolean {
+
         val card = findViewById<View>(cardId)
         val container = findViewById<LinearLayout>(containerId)
         container.removeAllViews()
 
-        val exercicios = ficha.get(campo) as? List<Map<String, Any>> ?: emptyList()
+        val exercicios = ficha.get(campo) as? List<Map<String, Any>>
+            ?: emptyList()
+
         if (exercicios.isEmpty()) {
             card.visibility = View.GONE
             return false
         }
+
         card.visibility = View.VISIBLE
 
         val inflater = LayoutInflater.from(this)
+
         for (ex in exercicios) {
             val linha = inflater.inflate(R.layout.item_exercicio_aluno, container, false)
 

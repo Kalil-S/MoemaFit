@@ -102,6 +102,7 @@ class CriarFicha : AppCompatActivity() {
         keyListener = DigitsKeyListener.getInstance("0123456789.,:")
         setRawInputType(InputType.TYPE_CLASS_TEXT)
     }
+
     // Ao tocar no campo, abre um seletor de minutos e segundos
     private fun EditText.configurarSeletorDescanso() {
         isFocusable = false
@@ -201,6 +202,13 @@ class CriarFicha : AppCompatActivity() {
             return
         }
 
+        val professorId = getSharedPreferences("sessao", MODE_PRIVATE)
+            .getString("professorId", null)
+        if (professorId == null) {
+            Toast.makeText(this, "Sessão expirada. Faça login novamente.", Toast.LENGTH_LONG).show()
+            return
+        }
+
         val btnEnviar = findViewById<MaterialButton>(R.id.btn_enviar)
         btnEnviar.isEnabled = false
         btnEnviar.text = "Salvando..."
@@ -231,6 +239,7 @@ class CriarFicha : AppCompatActivity() {
                 val dadosFicha = hashMapOf(
                     "nomeFicha" to nomeFicha,
                     "alunoId" to alunoId,
+                    "professorId" to professorId,
                     "alunoNome" to alunoNome,
                     "alunoEmail" to emailAluno,
                     "objetivo" to objetivo,
@@ -239,20 +248,38 @@ class CriarFicha : AppCompatActivity() {
                     "validade" to validade,
                     "ativa" to true,
                     "dataCriacao" to FieldValue.serverTimestamp(),
+                    "dataAlteracao" to null,
                     "treinoA" to treinoA,
                     "treinoB" to treinoB,
                     "treinoC" to treinoC
                 )
 
-                // Salva na subcoleção "Fichas" dentro do documento do aluno
-                db.collection("Alunos")
+                val fichasRef = db.collection("Alunos")
                     .document(alunoId)
                     .collection("Fichas")
-                    .add(dadosFicha)
-                    .addOnSuccessListener {
-                        btnEnviar.isEnabled = true
-                        btnEnviar.text = "Enviar"
-                        mostrarDialogSucesso()
+
+                // A ficha nova vira a ÚNICA ativa do aluno: desativa as ativas
+                // e cria a nova na mesma operação (ou faz tudo, ou não faz nada)
+                fichasRef.whereEqualTo("ativa", true).get()
+                    .addOnSuccessListener { ativas ->
+                        val batch = db.batch()
+
+                        for (d in ativas) {
+                            batch.update(d.reference, "ativa", false)
+                        }
+                        batch.set(fichasRef.document(), dadosFicha)
+
+                        batch.commit()
+                            .addOnSuccessListener {
+                                btnEnviar.isEnabled = true
+                                btnEnviar.text = "Enviar"
+                                mostrarDialogSucesso()
+                            }
+                            .addOnFailureListener { e ->
+                                btnEnviar.isEnabled = true
+                                btnEnviar.text = "Enviar"
+                                Toast.makeText(this, "Erro ao salvar ficha: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
                     }
                     .addOnFailureListener { e ->
                         btnEnviar.isEnabled = true
