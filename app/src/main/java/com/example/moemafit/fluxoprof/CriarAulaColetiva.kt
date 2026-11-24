@@ -15,6 +15,8 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
@@ -32,6 +34,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
     private lateinit var layoutEmailContato: TextInputLayout
     private lateinit var layoutProfessor: TextInputLayout
     private lateinit var layoutData: TextInputLayout
+    private lateinit var layoutHorario: TextInputLayout
     private lateinit var layoutSala: TextInputLayout
     private lateinit var layoutQuantidadePessoas: TextInputLayout
     private lateinit var layoutSobreAula: TextInputLayout
@@ -40,6 +43,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
     private lateinit var edtEmailContato: TextInputEditText
     private lateinit var edtProfessor: TextInputEditText
     private lateinit var edtData: TextInputEditText
+    private lateinit var edtHorario: TextInputEditText
     private lateinit var edtSala: TextInputEditText
     private lateinit var edtQuantidadePessoas: TextInputEditText
     private lateinit var edtSobreAula: TextInputEditText
@@ -61,6 +65,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
         layoutEmailContato = findViewById(R.id.layoutEmailContato)
         layoutProfessor = findViewById(R.id.layoutProfessor)
         layoutData = findViewById(R.id.layoutData)
+        layoutHorario = findViewById(R.id.layoutHorario)
         layoutSala = findViewById(R.id.layoutSala)
         layoutQuantidadePessoas = findViewById(R.id.layoutQuantidadePessoas)
         layoutSobreAula = findViewById(R.id.layoutSobreAula)
@@ -70,6 +75,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
         edtEmailContato = findViewById(R.id.edtEmailContato)
         edtProfessor = findViewById(R.id.edtProfessor)
         edtData = findViewById(R.id.edtData)
+        edtHorario = findViewById(R.id.edtHorario)
         edtSala = findViewById(R.id.edtSala)
         edtQuantidadePessoas = findViewById(R.id.edtQuantidadePessoas)
         edtSobreAula = findViewById(R.id.edtSobreAula)
@@ -89,6 +95,14 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
 
         edtData.setOnClickListener {
             abrirCalendario()
+        }
+
+        layoutHorario.setEndIconOnClickListener {
+            abrirSeletorHorario()
+        }
+
+        edtHorario.setOnClickListener {
+            abrirSeletorHorario()
         }
 
         btnSalvar.setOnClickListener {
@@ -123,11 +137,36 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
         picker.show(supportFragmentManager, "date_picker")
     }
 
+    private fun abrirSeletorHorario() {
+        val picker = MaterialTimePicker.Builder()
+            .setTimeFormat(TimeFormat.CLOCK_24H)
+            .setHour(8)
+            .setMinute(0)
+            .setTitleText("Selecione o horário de início")
+            .build()
+
+        picker.addOnPositiveButtonClickListener {
+            val horarioFormatado = String.format(
+                Locale("pt", "BR"),
+                "%02d:%02d",
+                picker.hour,
+                picker.minute
+            )
+            edtHorario.setText(horarioFormatado)
+
+            layoutHorario.error = null
+            layoutHorario.isErrorEnabled = false
+        }
+
+        picker.show(supportFragmentManager, "time_picker")
+    }
+
     private fun validarESalvarAula() {
         val nomeAula = edtNomeAula.text.toString().trim()
         val emailContato = edtEmailContato.text.toString().trim()
         val professor = edtProfessor.text.toString().trim()
         val data = edtData.text.toString().trim()
+        val horario = edtHorario.text.toString().trim()
         val sala = edtSala.text.toString().trim()
         val qtdTexto = edtQuantidadePessoas.text.toString().trim()
         val sobreAula = edtSobreAula.text.toString().trim() // Pode ficar vazio
@@ -162,6 +201,10 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             marcarErro(layoutData, edtData, "Selecione a data da aula")
         }
 
+        if (horario.isEmpty()) {
+            marcarErro(layoutHorario, edtHorario, "Selecione o horário de início")
+        }
+
         if (sala.isEmpty()) {
             marcarErro(layoutSala, edtSala, "Informe a sala")
         }
@@ -187,6 +230,7 @@ class CriarAulaColetivaActivity : AppCompatActivity() {
             "emailContato" to emailContato,
             "professor" to professor,
             "data" to data,
+            "horario" to horario,
             "sala" to sala,
             "quantidadePessoas" to quantidadePessoas!!,
             "vagasDisponiveis" to quantidadePessoas,

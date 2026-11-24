@@ -156,6 +156,27 @@
                             android:textColor="#333333" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <!-- Horário de Início (Com ícone clicável no final) -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/layoutHorario"
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
+                        android:hint="Horário de início"
+                        app:endIconDrawable="@android:drawable/ic_menu_recent_history"
+                        app:endIconMode="custom"
+                        app:endIconTint="#0A42E4">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edtHorario"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:focusable="false"
+                            android:inputType="time"
+                            android:textColor="#333333" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
                     <!-- Sala -->
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/layoutSala"
@@ -196,7 +217,7 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:hint="Sobre a aula">
+                        android:hint="Sobre a aula (opcional)">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/edtSobreAula"

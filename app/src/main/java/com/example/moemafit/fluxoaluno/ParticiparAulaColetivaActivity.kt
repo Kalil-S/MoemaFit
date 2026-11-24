@@ -47,6 +47,7 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
         val nomeAula: String = "",
         val professor: String = "",
         val data: String = "",
+        val horario: String = "",
         val sala: String = "",
         val quantidadePessoas: Int = 0,
         val sobreAula: String = "",
@@ -165,6 +166,7 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
                         val participantesBruto = doc.get("participantes") as? List<*>
                         val participantes = participantesBruto?.mapNotNull { it?.toString() } ?: emptyList()
                         val dataAula = doc.getString("data")?.trim() ?: ""
+                        val horarioAula = doc.getString("horario")?.trim() ?: ""
                         val jaFinalizada = aulaJaPassou(dataAula)
 
                         // Atualiza o campo "status" no Firestore caso a data tenha passado
@@ -177,6 +179,7 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
                             nomeAula = doc.getString("nomeAula") ?: "Aula Coletiva",
                             professor = doc.getString("professor") ?: "",
                             data = dataAula,
+                            horario = horarioAula,
                             sala = doc.getString("sala") ?: "",
                             quantidadePessoas = (doc.getLong("quantidadePessoas") ?: 0L).toInt(),
                             sobreAula = doc.getString("sobreAula") ?: "",
@@ -361,6 +364,7 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
             val txtProfessor: TextView = view.findViewById(R.id.txtItemProfessor)
             val txtSobreAula: TextView = view.findViewById(R.id.txtItemSobreAula)
             val txtData: TextView = view.findViewById(R.id.txtItemData)
+            val txtHorario: TextView = view.findViewById(R.id.txtItemHorario)
             val txtSala: TextView = view.findViewById(R.id.txtItemSala)
             val txtVagas: TextView = view.findViewById(R.id.txtItemVagas)
             val btnParticipar: MaterialButton = view.findViewById(R.id.btnItemParticipar)
@@ -381,6 +385,7 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
             holder.txtNomeAula.text = aula.nomeAula
             holder.txtProfessor.text = if (aula.professor.isNotEmpty()) "Prof. ${aula.professor}" else "Professor"
             holder.txtData.text = aula.data
+            holder.txtHorario.text = if (aula.horario.isNotBlank()) aula.horario else "--:--"
 
             val salaLimpa = aula.sala.trim()
             holder.txtSala.text = when {
