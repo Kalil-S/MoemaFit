@@ -403,19 +403,27 @@ class ParticiparAulaColetivaActivity : AppCompatActivity() {
                 holder.txtSobreAula.visibility = View.GONE
             }
 
+            // Clique no card inteiro abre os detalhes da aula
+            holder.itemView.isClickable = true
+            holder.itemView.setOnClickListener {
+                val intent = Intent(this@ParticiparAulaColetivaActivity, DetalhesAulaColetivaAlunoActivity::class.java).apply {
+                    putExtra("AULA_ID", aula.id)
+                    putExtra("ALUNO_EMAIL", emailAlunoLogado)
+                    putExtra("ALUNO_NOME", nomeAlunoLogado)
+                    putExtra("ALUNO_ID", idAlunoLogado)
+                }
+                startActivity(intent)
+            }
+
             if (aula.finalizada) {
-                // Card semitransparente e totalmente sem interação quando o dia da aula já passou
                 holder.itemView.alpha = 0.55f
-                holder.itemView.isClickable = false
                 holder.btnParticipar.text = "Finalizada"
                 holder.btnParticipar.isEnabled = false
                 holder.btnParticipar.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#9E9E9E"))
                 holder.btnParticipar.setTextColor(Color.WHITE)
                 holder.btnParticipar.setOnClickListener(null)
             } else {
-                // Restaura a opacidade normal caso o ViewHolder tenha sido reciclado
                 holder.itemView.alpha = 1.0f
-                holder.itemView.isClickable = true
 
                 when {
                     jaParticipando -> {

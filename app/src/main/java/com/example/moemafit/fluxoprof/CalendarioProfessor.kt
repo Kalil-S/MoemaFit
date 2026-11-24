@@ -32,75 +32,49 @@ class CalendarioProfessor : AppCompatActivity() {
     private val aulasPorData = mutableMapOf<String, String>()
 
     private lateinit var txtMesAno: TextView
-    private lateinit var gridView: GridView
+    private lateinit var gridViewCalendario: GridView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_calendario_professor)
 
-        // ==========================================
-        // MAPEAMENTO DOS ELEMENTOS DE TOPO
-        // ==========================================
-        val imgLogoUnifor = findViewById<ImageView>(R.id.imgLogoUnifor)
-        val imgMenu = findViewById<ImageButton>(R.id.imgMenu)
-
         txtMesAno = findViewById(R.id.txtMesAno)
-        gridView = findViewById(R.id.gridViewCalendario)
-        val btnAnterior = findViewById<ImageButton>(R.id.btnMesAnterior)
-        val btnProximo = findViewById<ImageButton>(R.id.btnMesProximo)
+        gridViewCalendario = findViewById(R.id.gridViewCalendario)
 
-        // ==========================================
-        // MAPEAMENTO DO MENU INFERIOR
-        // ==========================================
-        val menuAulaColetiva = findViewById<LinearLayout>(R.id.menuAulaColetiva)
-        val menuCriarFicha = findViewById<LinearLayout>(R.id.menuCriarFicha)
-        val menuCadastrar = findViewById<LinearLayout>(R.id.menuCadastrar)
-        val menuOpcoes = findViewById<LinearLayout>(R.id.menuOpcoes)
-
-        // ==========================================
-        // CONFIGURAÇÃO DOS CLIQUES (NAVEGAÇÃO)
-        // ==========================================
-        imgLogoUnifor.setOnClickListener {
-            startActivity(Intent(this, HomeProf::class.java))
-        }
-
-        imgMenu.setOnClickListener {
+        // Navegação da toolbar e rodapé (se presentes no layout)
+        findViewById<View>(R.id.btn_voltar)?.setOnClickListener { finish() }
+        findViewById<View>(R.id.imgMenu)?.setOnClickListener {
             startActivity(Intent(this, MenuActivity::class.java))
         }
-
-        menuAulaColetiva.setOnClickListener {
+        findViewById<View>(R.id.btn_nav_aula_coletiva)?.setOnClickListener {
             startActivity(Intent(this, CriarAulaColetivaActivity::class.java))
         }
-
-        menuCriarFicha.setOnClickListener {
+        findViewById<View>(R.id.btn_criarFicha)?.setOnClickListener {
             startActivity(Intent(this, CriarFicha::class.java))
         }
-
-        menuCadastrar.setOnClickListener {
+        findViewById<View>(R.id.btn_cadastrar)?.setOnClickListener {
             startActivity(Intent(this, PreCadastroAluno::class.java))
         }
-
-        menuOpcoes.setOnClickListener {
-            startActivity(Intent(this, ConfiguracoesActivity::class.java))
+        findViewById<View>(R.id.btn_nav_buscar)?.setOnClickListener {
+            startActivity(Intent(this, BuscarAlunoActivity::class.java))
         }
 
-        btnAnterior.setOnClickListener {
+        // Navegação de Meses (< e >)
+        findViewById<ImageButton>(R.id.btnMesAnterior)?.setOnClickListener {
             calendarAtual.add(Calendar.MONTH, -1)
             atualizarCalendario()
         }
 
-        btnProximo.setOnClickListener {
+        findViewById<ImageButton>(R.id.btnMesProximo)?.setOnClickListener {
             calendarAtual.add(Calendar.MONTH, 1)
             atualizarCalendario()
         }
 
-        // Desenha imediatamente no mês/ano atual enquanto busca o Firebase
         atualizarCalendario()
     }
 
     override fun onResume() {
         super.onResume()
-        // Garante que a data de "hoje" esteja sempre sincronizada ao voltar para a tela
         calendarioHoje = Calendar.getInstance()
         carregarAulasColetivas()
     }
@@ -151,7 +125,7 @@ class CalendarioProfessor : AppCompatActivity() {
         val mesExibido = calendarAtual.get(Calendar.MONTH) + 1
         val anoExibido = calendarAtual.get(Calendar.YEAR)
 
-        gridView.adapter = object : BaseAdapter() {
+        gridViewCalendario.adapter = object : BaseAdapter() {
             override fun getCount(): Int = diasDoMes.size
             override fun getItem(position: Int): Any? = diasDoMes[position]
             override fun getItemId(position: Int): Long = position.toLong()
@@ -175,7 +149,6 @@ class CalendarioProfessor : AppCompatActivity() {
                     txtNumero?.text = dia.toString()
                     container?.isEnabled = true
 
-                    // Formata a data da célula no mesmo padrão salvo no Firestore ("dd/MM/yyyy")
                     val dataFormatada = String.format(
                         Locale.getDefault(),
                         "%02d/%02d/%04d",
@@ -192,7 +165,7 @@ class CalendarioProfessor : AppCompatActivity() {
                             calendarAtual.get(Calendar.YEAR) == calendarioHoje.get(Calendar.YEAR))
 
                     when {
-                        // 1. Dia com Aula Coletiva (destaque principal com círculo branco e halter)
+                        // 1. Dia com Aula Coletiva: círculo branco sólido e abre detalhes da aula específica
                         temAulaColetiva -> {
                             container?.setBackgroundResource(R.drawable.shape_circulo_branco)
                             txtNumero?.setTextColor(Color.parseColor("#0A42E4"))
@@ -208,7 +181,7 @@ class CalendarioProfessor : AppCompatActivity() {
                             }
                         }
 
-                        // 2. Data atual (Hoje) sem aula coletiva: destaque sutil com borda circular branca
+                        // 2. Data atual (Hoje) sem aula coletiva
                         ehHoje -> {
                             container?.background = criarDestaqueDiaAtual()
                             txtNumero?.setTextColor(Color.parseColor("#FFFFFF"))
@@ -248,7 +221,7 @@ class CalendarioProfessor : AppCompatActivity() {
         val bordaPx = (2 * resources.displayMetrics.density).toInt()
         return GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(Color.parseColor("#26FFFFFF")) // Branco com 15% de opacidade
+            setColor(Color.parseColor("#26FFFFFF"))
             setStroke(bordaPx, Color.parseColor("#FFFFFF"))
         }
     }

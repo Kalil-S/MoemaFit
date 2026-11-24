@@ -59,6 +59,7 @@
         <activity android:name=".fluxoprof.EditarFichaActivity" android:exported="false" />
         <activity android:name=".fluxoaluno.PrimeiroLoginActivity" android:exported="false" />
         <activity android:name=".fluxoprof.PerfilAlunoAchadoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.DetalhesAulaColetivaAlunoActivity" android:exported="false" />
 
         <activity
             android:name=".fluxoprof.CalendarioProfessor"
