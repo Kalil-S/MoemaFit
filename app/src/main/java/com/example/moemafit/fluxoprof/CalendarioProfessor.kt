@@ -59,6 +59,16 @@ class CalendarioProfessor : AppCompatActivity() {
         findViewById<View>(R.id.menuOpcoes).setOnClickListener {
             startActivity(Intent(this, MenuActivity::class.java))
         }
+        findViewById<ImageView>(R.id.imgLogoUnifor).setOnClickListener {
+            val intent = Intent(this, HomeProf::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
+        }
+        findViewById<TextView>(R.id.UniforLogo).setOnClickListener {
+            val intent = Intent(this, HomeProf::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
+        }
 
         // Navegação de meses
         findViewById<ImageButton>(R.id.btnMesAnterior).setOnClickListener {

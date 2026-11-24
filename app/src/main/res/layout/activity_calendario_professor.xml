@@ -28,13 +28,14 @@
             android:contentDescription="Logo Unifor" />
 
         <TextView
+            android:id="@+id/UniforLogo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
             android:text="Unifor"
             android:textColor="#0A42E4"
             android:textSize="20sp"
-            android:textStyle="bold"
-            android:layout_marginStart="10dp" />
+            android:textStyle="bold" />
 
         <Space
             android:layout_width="0dp"
