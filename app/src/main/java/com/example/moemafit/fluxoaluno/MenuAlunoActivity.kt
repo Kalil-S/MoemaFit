@@ -50,7 +50,7 @@ class MenuAlunoActivity : AppCompatActivity() {
         dialog.findViewById<View>(R.id.btnSimSairConta)?.setOnClickListener {
             dialog.dismiss()
 
-            getSharedPreferences("sessao", MODE_PRIVATE).edit { clear() }
+            getSharedPreferences("sessao", MODE_PRIVATE).edit(commit = true) { clear() }
 
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK

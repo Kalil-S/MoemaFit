@@ -83,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="24dp"
+                    android:layout_marginBottom="8dp"
                     android:paddingHorizontal="16dp">
 
                     <ImageView
@@ -102,6 +102,16 @@
                         android:textStyle="bold"
                         android:layout_marginStart="20dp" />
                 </LinearLayout>
+
+                <!-- Itens que o aluno possui -->
+                <TextView
+                    android:id="@+id/txtInventario"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    android:text="Congelamentos: 0  •  Poções: 0 (próximo treino x1)"
+                    android:textColor="#555555"
+                    android:textSize="13sp" />
 
                 <!-- Item 1: Congelar Streak -->
                 <LinearLayout
@@ -127,6 +137,7 @@
                         android:layout_marginStart="16dp">
 
                         <Button
+                            android:id="@+id/btnCongelarStreak"
                             android:layout_width="match_parent"
                             android:layout_height="40dp"
                             android:backgroundTint="#0A42E4"
@@ -137,11 +148,12 @@
                             app:cornerRadius="20dp" />
 
                         <Button
+                            android:id="@+id/btnPrecoCongelar"
                             android:layout_width="90dp"
                             android:layout_height="32dp"
                             android:layout_marginTop="6dp"
                             android:backgroundTint="#0A42E4"
-                            android:text="100"
+                            android:text="20"
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -173,6 +185,7 @@
                         android:layout_marginStart="16dp">
 
                         <Button
+                            android:id="@+id/btnPocao"
                             android:layout_width="match_parent"
                             android:layout_height="40dp"
                             android:backgroundTint="#0A42E4"
@@ -183,11 +196,12 @@
                             app:cornerRadius="20dp" />
 
                         <Button
+                            android:id="@+id/btnPrecoPocao"
                             android:layout_width="90dp"
                             android:layout_height="32dp"
                             android:layout_marginTop="6dp"
                             android:backgroundTint="#0A42E4"
-                            android:text="50"
+                            android:text="10"
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
                             android:textStyle="bold"
@@ -219,6 +233,7 @@
                         android:layout_marginStart="16dp">
 
                         <Button
+                            android:id="@+id/btnBau"
                             android:layout_width="match_parent"
                             android:layout_height="40dp"
                             android:backgroundTint="#0A42E4"
@@ -229,11 +244,12 @@
                             app:cornerRadius="20dp" />
 
                         <Button
+                            android:id="@+id/btnPrecoBau"
                             android:layout_width="90dp"
                             android:layout_height="32dp"
                             android:layout_marginTop="6dp"
                             android:backgroundTint="#0A42E4"
-                            android:text="90"
+                            android:text="14"
                             android:textColor="#FFFFFF"
                             android:textSize="12sp"
                             android:textStyle="bold"
