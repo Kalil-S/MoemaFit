@@ -374,45 +374,23 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- ITEM 1 -->
+                    <!-- Feedbacks vindos do Firestore (preenchidos em HomeProf.kt) -->
                     <LinearLayout
+                        android:id="@+id/container_feedbacks_home"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="16dp"
-                        android:orientation="vertical">
+                        android:orientation="vertical" />
 
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="16 de Setembro, 2026" android:textColor="#A0A0A0" android:textSize="12sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Esteira danificada" android:textColor="#333333" android:textSize="16sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Por Mathues Nunes S." android:textColor="#888888" android:textSize="13sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Tentei ligar a esteira mas não funcionou, mas a telinha não mostrava nada." android:textColor="#555555" android:textSize="14sp" />
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:background="@drawable/shape_circulo_branco"
-                            android:backgroundTint="#F0F4FF"
-                            android:gravity="center_vertical"
-                            android:paddingHorizontal="12dp"
-                            android:paddingVertical="6dp">
-
-                            <ImageView android:layout_width="14dp" android:layout_height="14dp" android:src="@android:drawable/ic_menu_camera" app:tint="#0A42E4" />
-                            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="1 anexo" android:textColor="#0A42E4" android:textSize="12sp" android:textStyle="bold" />
-                        </LinearLayout>
-                        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:background="#EAEAEA" />
-                    </LinearLayout>
-
-                    <!-- ITEM 2 -->
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tv_feedbacks_home_vazio"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="02 de Setembro, 2026" android:textColor="#A0A0A0" android:textSize="12sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="Teria como atualizar minha ficha?" android:textColor="#333333" android:textSize="16sp" android:textStyle="bold" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Por Lorem ipsum" android:textColor="#888888" android:textSize="13sp" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Lorem Ipsum dolor sit amet, consectetur adipiscing elit." android:textColor="#555555" android:textSize="14sp" />
-                    </LinearLayout>
+                        android:gravity="center"
+                        android:padding="8dp"
+                        android:text="Nenhum feedback recebido ainda."
+                        android:textColor="#888888"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

@@ -2,27 +2,53 @@ package com.example.moemafit.fluxoprof
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.ImageButton
-import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.example.moemafit.FeedbackAdapter
+import com.example.moemafit.FeedbackRepository
 import com.example.moemafit.R
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.firebase.firestore.ListenerRegistration
 
 class ListaFeedbacksActivity : AppCompatActivity() {
+
+    private var listener: ListenerRegistration? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_feedback_prof)
 
-        val btnFechar = findViewById<ImageButton>(R.id.btn_fechar)
-        btnFechar.setOnClickListener {
-            finish()
-        }
+        findViewById<ImageButton>(R.id.btn_fechar).setOnClickListener { finish() }
 
-        // 2. Clique no Primeiro Feedback (Esteira danificada)
-        val feedbackItem1 = findViewById<LinearLayout>(R.id.feedback_item_1)
-        feedbackItem1.setOnClickListener {
-            // Abre a tela de Detalhes do Feedback
+        val rv = findViewById<RecyclerView>(R.id.rv_feedbacks)
+        val vazio = findViewById<TextView>(R.id.tv_feedbacks_vazio)
+
+        val adapter = FeedbackAdapter { fb ->
             val intent = Intent(this, DetalhesFeedbackActivity::class.java)
+            intent.putExtra(DetalhesFeedbackActivity.EXTRA_FEEDBACK_ID, fb.id)
             startActivity(intent)
         }
+        rv.layoutManager = LinearLayoutManager(this)
+        rv.adapter = adapter
+
+        // Atualiza sozinho quando chega feedback novo ou quando um é marcado como lido
+        listener = FeedbackRepository.observar(
+            onResultado = { lista ->
+                adapter.atualizar(lista)
+                vazio.visibility = if (lista.isEmpty()) View.VISIBLE else View.GONE
+            },
+            onErro = {
+                vazio.text = "Não foi possível carregar os feedbacks."
+                vazio.visibility = View.VISIBLE
+            }
+        )
+    }
+
+    override fun onDestroy() {
+        listener?.remove()
+        super.onDestroy()
     }
 }

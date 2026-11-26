@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ATENÇÃO: este app faz login lendo as coleções "Professor" e "Alunos" direto
+    // do Firestore (sem Firebase Authentication). Por isso as regras não conseguem
+    // saber quem é quem e precisam deixar o acesso aberto.
+    // Serve para o trabalho da faculdade, mas NÃO é seguro para produção:
+    // qualquer pessoa com o app (ou a chave) consegue ler e gravar tudo.
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
