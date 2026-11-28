@@ -15,7 +15,6 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import com.example.moemafit.fluxoprof.RedefinirSenhaActivity
 import com.example.moemafit.R
 
 class ConfiguracoesAlunoActivity : AppCompatActivity() {
@@ -27,28 +26,24 @@ class ConfiguracoesAlunoActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_configuracoes_aluno)
 
-        // Pede a permissão de notificação no Android 13+
         pedirPermissaoNotificacao()
         criarCanalNotificacao()
 
-        // Botão de voltar (seta) - Fecha esta tela e retorna ao Menu Aluno
-        // Certifica-te de que no teu XML o botão de voltar tem o ID btnVoltar (ou ajusta para o ID correto)
         findViewById<View>(R.id.btnVoltar)?.setOnClickListener { finish() }
 
-        // Redirecionar para redefinir senha (caso o aluno queira)
-        findViewById<View>(R.id.txtRedefinirSenha)?.setOnClickListener {
+        findViewById<View>(R.id.cardRedefinirSenha).setOnClickListener {
             startActivity(Intent(this, RedefinirSenhaAlunoActivity::class.java))
         }
 
         val prefs = getSharedPreferences("config_aluno", MODE_PRIVATE)
-        val swNotificacoes = findViewById<SwitchCompat>(R.id.switchFeedbacks) // Ou o ID do switch do teu XML de aluno
+        val swNotificacoes = findViewById<SwitchCompat>(R.id.switchFeedbacks)
         val swCalendario = findViewById<SwitchCompat>(R.id.switchCalendario)
 
         swNotificacoes?.isChecked = prefs.getBoolean("notificacoes_ativadas", true)
         swCalendario?.isChecked = prefs.getBoolean("lembrete_calendario", true)
 
         swNotificacoes?.setOnCheckedChangeListener { _, marcado ->
-            prefs.edit().putBoolean("notificacoes_ativadas", marcado).apply()
+            prefs.edit { putBoolean("notificacoes_ativadas", marcado) }
             if (marcado) {
                 dispararNotificacao(
                     notificacaoId = 201,

@@ -20,21 +20,19 @@ import com.example.moemafit.R
 class ConfiguracoesActivity : AppCompatActivity() {
 
     private val CHANNEL_ID = "moemafit_notificacoes"
-    private val PERMISSAO_NOTIFICACAO_CODE = 112 // Um código qualquer para identificar o pedido
+    private val PERMISSAO_NOTIFICACAO_CODE = 112
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_configuracoes)
 
-        // 1. Pede a permissão pro usuário se o Android for 13 ou superior
         pedirPermissaoNotificacao()
-
-        // 2. Cria o canal de notificações
         criarCanalNotificacao()
 
         findViewById<View>(R.id.btnVoltar).setOnClickListener { finish() }
 
-        findViewById<View>(R.id.txtRedefinirSenha).setOnClickListener {
+        // Clique vinculado ao MaterialCardView inteiro (incluindo os cantos)
+        findViewById<View>(R.id.cardRedefinirSenha).setOnClickListener {
             startActivity(Intent(this, RedefinirSenhaActivity::class.java))
         }
 
@@ -46,7 +44,7 @@ class ConfiguracoesActivity : AppCompatActivity() {
         swCalendario.isChecked = prefs.getBoolean("desativar_calendario", false)
 
         swFeedback.setOnCheckedChangeListener { _, marcado ->
-            prefs.edit().putBoolean("desativar_feedbacks", marcado).apply()
+            prefs.edit { putBoolean("desativar_feedbacks", marcado) }
 
             if (marcado) {
                 dispararNotificacao(
@@ -71,11 +69,8 @@ class ConfiguracoesActivity : AppCompatActivity() {
     }
 
     private fun pedirPermissaoNotificacao() {
-        // Verifica se é Android 13 (Tiramisu) ou superior
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            // Verifica se a permissão já foi concedida antes
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                // Se não foi concedida, abre a janelinha perguntando
                 ActivityCompat.requestPermissions(
                     this,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),

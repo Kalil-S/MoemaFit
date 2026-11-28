@@ -24,7 +24,7 @@ class RedefinirSenhaAlunoActivity : AppCompatActivity() {
         val btnSalvar = findViewById<MaterialButton>(R.id.btnSalvar)
 
         findViewById<View>(R.id.btnVoltar).setOnClickListener {
-            voltarParaMenu()
+            voltarParaConfiguracao()
         }
 
         btnSalvar.setOnClickListener {
@@ -133,7 +133,7 @@ class RedefinirSenhaAlunoActivity : AppCompatActivity() {
         doc.reference.update(campoSenha, novaSenha)
             .addOnSuccessListener {
                 Toast.makeText(this, "Senha redefinida com sucesso!", Toast.LENGTH_SHORT).show()
-                voltarParaMenu()
+                voltarParaConfiguracao()
             }
             .addOnFailureListener { e ->
                 restaurarBotao(btnSalvar)
@@ -146,8 +146,8 @@ class RedefinirSenhaAlunoActivity : AppCompatActivity() {
         btnSalvar.text = "Salvar Nova Senha"
     }
 
-    private fun voltarParaMenu() {
-        val intent = Intent(this, MenuAlunoActivity::class.java)
+    private fun voltarParaConfiguracao() {
+        val intent = Intent(this, ConfiguracoesAlunoActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         startActivity(intent)
         finish()

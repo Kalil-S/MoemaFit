@@ -2,14 +2,11 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F4F8FB">
 
-    <!-- ============================== -->
-    <!-- TOOLBAR SUPERIOR               -->
-    <!-- ============================== -->
+    <!-- TOOLBAR SUPERIOR -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/toolbarLayout"
         android:layout_width="match_parent"
@@ -44,9 +41,7 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- ============================== -->
-    <!-- CONTEÚDO (LISTA DO MENU)       -->
-    <!-- ============================== -->
+    <!-- CONTEÚDO (LISTA DO MENU) -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -62,13 +57,13 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- CARTÃO AGRUPADOR DAS OPÇÕES -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="20dp"
                 app:cardElevation="2dp"
+                app:cardPreventCornerOverlap="false"
                 app:strokeWidth="0dp">
 
                 <LinearLayout
@@ -111,7 +106,6 @@
                             app:tint="#B0C4DE" />
                     </LinearLayout>
 
-                    <!-- LINHA DIVISÓRIA -->
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
@@ -153,14 +147,13 @@
                             app:tint="#B0C4DE" />
                     </LinearLayout>
 
-                    <!-- LINHA DIVISÓRIA -->
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="24dp"
                         android:background="#EAEAEA" />
 
-                    <!-- ITEM 3: FEEDBACK -->
+                    <!-- ITEM 3: REPORTAR PROBLEMA -->
                     <LinearLayout
                         android:id="@+id/itemFeedback"
                         android:layout_width="match_parent"
@@ -173,7 +166,6 @@
                         android:paddingHorizontal="24dp"
                         android:paddingVertical="20dp">
 
-                        <!-- Usei o ic_dialog_email padrão do Android, mas se tiver um ic_feedback no seu projeto, pode trocar -->
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
@@ -185,7 +177,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="20dp"
                             android:layout_weight="1"
-                            android:text="Feedbacks"
+                            android:text="Reportar problema"
                             android:textColor="#333333"
                             android:textSize="18sp" />
 
@@ -196,14 +188,13 @@
                             app:tint="#B0C4DE" />
                     </LinearLayout>
 
-                    <!-- LINHA DIVISÓRIA -->
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginHorizontal="24dp"
                         android:background="#EAEAEA" />
 
-                    <!-- ITEM 4: SAIR (Com cor de alerta vermelha) -->
+                    <!-- ITEM 4: SAIR -->
                     <LinearLayout
                         android:id="@+id/itemSair"
                         android:layout_width="match_parent"
