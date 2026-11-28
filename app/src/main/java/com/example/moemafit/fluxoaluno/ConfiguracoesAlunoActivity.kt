@@ -37,7 +37,7 @@ class ConfiguracoesAlunoActivity : AppCompatActivity() {
 
         // Redirecionar para redefinir senha (caso o aluno queira)
         findViewById<View>(R.id.txtRedefinirSenha)?.setOnClickListener {
-            startActivity(Intent(this, RedefinirSenhaActivity::class.java))
+            startActivity(Intent(this, RedefinirSenhaAlunoActivity::class.java))
         }
 
         val prefs = getSharedPreferences("config_aluno", MODE_PRIVATE)

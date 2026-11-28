@@ -8,10 +8,11 @@ import android.view.ViewGroup
 import android.view.Window
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.edit
-import com.example.moemafit.fluxoprof.MainActivity
 import com.example.moemafit.R
+import com.example.moemafit.fluxoprof.MainActivity
 
 class MenuAlunoActivity : AppCompatActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_menu_aluno)
@@ -20,37 +21,37 @@ class MenuAlunoActivity : AppCompatActivity() {
 
         // Redireciona para a tela de Perfil do Aluno
         findViewById<View>(R.id.itemPerfil).setOnClickListener {
-            val intent = Intent(this, PerfilAlunoActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, PerfilAlunoActivity::class.java))
         }
 
         // Redireciona para a tela de Configurações do Aluno
         findViewById<View>(R.id.itemConfig).setOnClickListener {
-            val intent = Intent(this, ConfiguracoesAlunoActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, ConfiguracoesAlunoActivity::class.java))
         }
 
         // Redireciona para a tela de Feedback do Aluno
         findViewById<View>(R.id.itemFeedback).setOnClickListener {
-            val intent = Intent(this, FeedbackAlunoActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, FeedbackAlunoActivity::class.java))
         }
 
         // Botão Sair - Abre o pop-up customizado do aluno
-        findViewById<View>(R.id.itemSair).setOnClickListener { mostrarPopupSair() }
+        findViewById<View>(R.id.itemSair).setOnClickListener {
+            mostrarPopupSair()
+        }
     }
 
     private fun mostrarPopupSair() {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        // Aponta para o XML exato do pop-up de sair do aluno
         dialog.setContentView(R.layout.dialog_confirmar_sair_aluno)
 
-        // Botão "Sim" -> Limpa a sessão (desliga o "lembrar de mim"), limpa o histórico e volta para o Login
+        // Botão "Sim" -> Limpa a sessão, limpa o histórico e volta para o Login
         dialog.findViewById<View>(R.id.btnSimSairConta)?.setOnClickListener {
             dialog.dismiss()
 
-            getSharedPreferences("sessao", MODE_PRIVATE).edit(commit = true) { clear() }
+            getSharedPreferences("sessao", MODE_PRIVATE).edit(commit = true) {
+                clear()
+            }
 
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -66,7 +67,10 @@ class MenuAlunoActivity : AppCompatActivity() {
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
-            setLayout((resources.displayMetrics.widthPixels * 0.85).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+            setLayout(
+                (resources.displayMetrics.widthPixels * 0.85).toInt(),
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
         }
     }
 }

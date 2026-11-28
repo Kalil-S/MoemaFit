@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.moemafit.R
@@ -21,7 +22,6 @@ import com.example.moemafit.fluxoaluno.PrimeiroLoginActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.firebase.firestore.FirebaseFirestore
-import androidx.core.content.edit
 
 class MainActivity : AppCompatActivity() {
 
@@ -89,8 +89,9 @@ class MainActivity : AppCompatActivity() {
 
                         Toast.makeText(this, "Bem-vindo, $nomeDoProfessor!", Toast.LENGTH_SHORT).show()
 
-                        // Guarda quem é o professor logado (vale para admin e para qualquer outro)
-                        getSharedPreferences("sessao", MODE_PRIVATE).edit {
+                        // Limpa resíduos anteriores e grava imediatamente a sessão do professor
+                        getSharedPreferences("sessao", MODE_PRIVATE).edit(commit = true) {
+                            clear()
                             putString("professorId", professorDoc.id)
                             putString("professorEmail", emailDigitado)
                             putBoolean("lembrar", lembrar)
@@ -99,6 +100,7 @@ class MainActivity : AppCompatActivity() {
 
                         val intent = Intent(this, HomeProf::class.java)
                         startActivity(intent)
+                        finish()
 
                     } else {
                         db.collection("Alunos")
@@ -109,16 +111,22 @@ class MainActivity : AppCompatActivity() {
                                 if (!alunoDocs.isEmpty) {
                                     val alunoDoc = alunoDocs.documents[0]
                                     val nomeDoAluno = alunoDoc.getString("Nome") ?: "Aluno"
+
                                     Toast.makeText(this, "Bem-vindo, $nomeDoAluno!", Toast.LENGTH_SHORT).show()
-                                    getSharedPreferences("sessao", MODE_PRIVATE).edit {
+
+                                    // Limpa resíduos anteriores e grava imediatamente a sessão do aluno
+                                    getSharedPreferences("sessao", MODE_PRIVATE).edit(commit = true) {
+                                        clear()
                                         putString("email", emailDigitado)
                                         putString("nome", nomeDoAluno)
                                         putString("id", alunoDoc.id)
                                         putBoolean("lembrar", lembrar)
                                         putString("tipoUsuario", "aluno")
                                     }
+
                                     val intent = Intent(this, HomeAlunoActivity::class.java)
                                     startActivity(intent)
+                                    finish()
                                 } else {
                                     exibirDialogErro()
                                 }
