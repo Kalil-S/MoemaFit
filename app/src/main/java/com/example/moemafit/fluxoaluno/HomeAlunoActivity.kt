@@ -5,7 +5,9 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -14,6 +16,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.moemafit.R
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -53,6 +56,11 @@ class HomeAlunoActivity : AppCompatActivity() {
             startActivity(Intent(this, ConfiguracoesAlunoActivity::class.java))
         }
 
+        // Card de treino: leva para a ficha completa
+        findViewById<View>(R.id.card_treino_dia).setOnClickListener {
+            startActivity(Intent(this, MinhaFichaAlunoActivity::class.java))
+        }
+
         // Preenche imediatamente os 5 dias com a data atual enquanto busca o Firestore
         atualizarCardSemana()
     }
@@ -60,7 +68,151 @@ class HomeAlunoActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         carregarAulasColetivas()
+        carregarTreinoDoDia() // recarrega ao voltar (ex.: o professor editou ou reativou a ficha)
     }
+
+    // ---------- Card de treino (dados reais da ficha ativa) ----------
+
+    private fun carregarTreinoDoDia() {
+        mostrarStatusTreino("Carregando seu treino...")
+
+        val sessao = getSharedPreferences("sessao", MODE_PRIVATE)
+        val alunoId = sessao.getString("id", null)
+        val email = sessao.getString("email", null)
+
+        when {
+            !alunoId.isNullOrBlank() -> buscarFichaAtiva(alunoId)
+
+            // Sessões antigas podem não ter o id: acha o aluno pelo e-mail
+            !email.isNullOrBlank() -> {
+                db.collection("Alunos").whereEqualTo("Email", email).limit(1).get()
+                    .addOnSuccessListener { alunos ->
+                        val id = alunos.documents.firstOrNull()?.id
+                        if (id != null) buscarFichaAtiva(id)
+                        else mostrarStatusTreino("Seu cadastro de aluno não foi encontrado.")
+                    }
+                    .addOnFailureListener {
+                        mostrarStatusTreino("Não foi possível carregar seu treino.")
+                    }
+            }
+
+            else -> mostrarStatusTreino("Faça login novamente para ver seu treino.")
+        }
+    }
+
+    private fun buscarFichaAtiva(alunoId: String) {
+        db.collection("Alunos")
+            .document(alunoId)
+            .collection("Fichas")
+            .whereEqualTo("ativa", true)
+            .get()
+            .addOnSuccessListener { fichas ->
+                // Se houver mais de uma ativa, vale a alterada ou criada mais recentemente
+                val ficha = fichas.documents.maxByOrNull { doc ->
+                    val alteracao = doc.getTimestamp("dataAlteracao")?.seconds ?: 0L
+                    val criacao = doc.getTimestamp("dataCriacao")?.seconds ?: 0L
+                    maxOf(alteracao, criacao)
+                }
+
+                if (ficha == null) {
+                    mostrarStatusTreino("Você não possui nenhuma ficha ativa no momento.")
+                } else {
+                    preencherTreinos(ficha)
+                }
+            }
+            .addOnFailureListener {
+                mostrarStatusTreino("Não foi possível carregar seu treino.")
+            }
+    }
+
+    // Mostra TODOS os treinos (A, B e C) que a ficha tiver, cada um com seus exercícios.
+    // Treinos sem exercícios não aparecem.
+    @Suppress("UNCHECKED_CAST")
+    private fun preencherTreinos(ficha: DocumentSnapshot) {
+        val treinos: List<Pair<String, List<Map<String, Any>>>> =
+            listOf("A", "B", "C").mapNotNull { letra ->
+                val lista = ficha.get("treino$letra") as? List<Map<String, Any>>
+                if (lista.isNullOrEmpty()) null else letra to lista
+            }
+
+        if (treinos.isEmpty()) {
+            mostrarStatusTreino("Sua ficha ainda não tem exercícios.")
+            return
+        }
+
+        val nomeFicha = ficha.getString("nomeFicha")?.takeIf { it.isNotBlank() } ?: "Minha ficha"
+
+        findViewById<TextView>(R.id.txt_titulo_treino_dia).text = "Meu Treino"
+        findViewById<TextView>(R.id.txt_subtitulo_treino_dia).text = nomeFicha
+        findViewById<TextView>(R.id.txt_status_treino_dia).visibility = View.GONE
+        findViewById<TextView>(R.id.txt_mais_exercicios).visibility = View.GONE
+
+        val container = findViewById<LinearLayout>(R.id.container_exercicios_dia)
+        container.removeAllViews()
+        container.visibility = View.VISIBLE
+
+        treinos.forEachIndexed { indice, (letra, exercicios) ->
+            container.addView(criarTituloTreino(letra, indice > 0))
+            exercicios.forEach { ex -> container.addView(criarLinhaExercicio(container, ex)) }
+        }
+    }
+
+    private fun criarTituloTreino(letra: String, comEspacoAcima: Boolean): TextView =
+        TextView(this).apply {
+            text = "Treino $letra"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#0A42E4"))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = if (comEspacoAcima) dp(12) else 0
+                bottomMargin = dp(12)
+            }
+        }
+
+    private fun criarLinhaExercicio(container: LinearLayout, ex: Map<String, Any>): View {
+        val linha = LayoutInflater.from(this).inflate(R.layout.item_exercicio_home, container, false)
+
+        val series = (ex["series"] as? Number)?.toInt() ?: 0
+        val reps = (ex["repeticoes"] as? Number)?.toInt() ?: 0
+        val carga = (ex["carga"] as? Number)?.toDouble() ?: 0.0
+
+        linha.findViewById<TextView>(R.id.txtNomeExercicioHome).text =
+            ex["nome"]?.toString().orEmpty()
+
+        val textoSeries = if (series == 1) "1 série" else "$series séries"
+        val textoReps = if (reps == 1) "1 repetição" else "$reps repetições"
+        linha.findViewById<TextView>(R.id.txtDetalheExercicioHome).text =
+            "$textoSeries • $textoReps"
+
+        val chipCarga = linha.findViewById<TextView>(R.id.txtCargaExercicioHome)
+        if (carga > 0) {
+            chipCarga.text = "${formatarNumero(carga)}kg"
+            chipCarga.visibility = View.VISIBLE
+        } else {
+            chipCarga.visibility = View.GONE
+        }
+
+        return linha
+    }
+
+    private fun mostrarStatusTreino(mensagem: String) {
+        findViewById<TextView>(R.id.txt_subtitulo_treino_dia).text = "Sua ficha de treino"
+        findViewById<LinearLayout>(R.id.container_exercicios_dia).visibility = View.GONE
+        findViewById<TextView>(R.id.txt_mais_exercicios).visibility = View.GONE
+        findViewById<TextView>(R.id.txt_status_treino_dia).apply {
+            text = mensagem
+            visibility = View.VISIBLE
+        }
+    }
+
+    // 14.0 -> "14" | 12.5 -> "12,5"
+    private fun formatarNumero(valor: Double): String =
+        if (valor % 1.0 == 0.0) valor.toInt().toString() else valor.toString().replace('.', ',')
+
+    // ---------- Aulas coletivas e card da semana ----------
 
     private fun carregarAulasColetivas() {
         db.collection("AulasColetivas")
@@ -220,7 +372,6 @@ class HomeAlunoActivity : AppCompatActivity() {
 
     private fun criarDestaqueDiaAtual(): GradientDrawable {
         val bordaPx = dp(2)
-        dp(20).toFloat()
         return GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(Color.parseColor("#26FFFFFF"))

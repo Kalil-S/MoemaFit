@@ -328,12 +328,18 @@
                 </androidx.constraintlayout.widget.ConstraintLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- CARD DE TREINO DO DIA -->
+            <!-- ============================== -->
+            <!-- CARD DE TREINO DO DIA (dados reais da ficha ativa) -->
+            <!-- ============================== -->
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_treino_dia"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="2dp"
                 android:layout_marginBottom="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="12dp"
@@ -361,6 +367,7 @@
                             android:orientation="vertical">
 
                             <TextView
+                                android:id="@+id/txt_titulo_treino_dia"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Treino do Dia"
@@ -369,10 +376,11 @@
                                 android:textStyle="bold" />
 
                             <TextView
+                                android:id="@+id/txt_subtitulo_treino_dia"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:text="Ficha A - Membros Superiores"
+                                android:text="Sua ficha de treino"
                                 android:textColor="#666666"
                                 android:textSize="14sp" />
                         </LinearLayout>
@@ -391,136 +399,32 @@
                         android:layout_marginBottom="16dp"
                         android:background="#EAEAEA" />
 
-                    <!-- Exercício 1 -->
-                    <LinearLayout
+                    <!-- Mensagem de carregando / sem ficha -->
+                    <TextView
+                        android:id="@+id/txt_status_treino_dia"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:text="Carregando seu treino..."
+                        android:textColor="#888888"
+                        android:textSize="14sp" />
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Supino Reto com Halteres"
-                                android:textColor="#333333"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="4 séries • 12 repetições"
-                                android:textColor="#888888"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/shape_circulo_branco"
-                            android:backgroundTint="#F0F4FF"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="14kg"
-                            android:textColor="#0A42E4"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Exercício 2 -->
+                    <!-- Linhas de exercício (preenchidas pelo Kotlin) -->
                     <LinearLayout
+                        android:id="@+id/container_exercicios_dia"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginBottom="12dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:orientation="vertical"
+                        android:visibility="gone" />
 
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Crucifixo Inclinado"
-                                android:textColor="#333333"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="3 séries • 12 repetições"
-                                android:textColor="#888888"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/shape_circulo_branco"
-                            android:backgroundTint="#F0F4FF"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="10kg"
-                            android:textColor="#0A42E4"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-
-                    <!-- Exercício 3 -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <!-- "+ N exercícios" quando a ficha tem mais do que cabe no card -->
+                    <TextView
+                        android:id="@+id/txt_mais_exercicios"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="Desenvolvimento com Halteres"
-                                android:textColor="#333333"
-                                android:textSize="15sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="3 séries • 10 repetições"
-                                android:textColor="#888888"
-                                android:textSize="13sp" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:background="@drawable/shape_circulo_branco"
-                            android:backgroundTint="#F0F4FF"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
-                            android:text="12kg"
-                            android:textColor="#0A42E4"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                        android:textColor="#0A42E4"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
