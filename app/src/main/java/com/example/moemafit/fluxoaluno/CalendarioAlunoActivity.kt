@@ -32,6 +32,7 @@ class CalendarioAlunoActivity : AppCompatActivity() {
     private val aulasPorData = mutableMapOf<String, String>()
 
     private lateinit var txtMesAno: TextView
+    private lateinit var txtStreak: TextView
     private lateinit var gridViewCalendario: GridView
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,6 +40,7 @@ class CalendarioAlunoActivity : AppCompatActivity() {
         setContentView(R.layout.activity_calendario_aluno)
 
         txtMesAno = findViewById(R.id.txtMesAno)
+        txtStreak = findViewById(R.id.txtStreak)
         gridViewCalendario = findViewById(R.id.gridViewCalendario)
 
         // 1. Menu Hambúrguer (Topo)
@@ -72,6 +74,11 @@ class CalendarioAlunoActivity : AppCompatActivity() {
             atualizarCalendario()
         }
 
+        // 6. Botão da loja de pontos
+        findViewById<View>(R.id.btnPontos)?.setOnClickListener {
+            startActivity(Intent(this, PontosAlunoActivity::class.java))
+        }
+
         // Desenha imediatamente no mês/ano atual enquanto busca o Firebase
         atualizarCalendario()
     }
@@ -80,6 +87,24 @@ class CalendarioAlunoActivity : AppCompatActivity() {
         super.onResume()
         calendarioHoje = Calendar.getInstance()
         carregarAulasColetivas()
+        carregarStreak()
+    }
+
+    // Confere se o streak foi perdido e mostra o valor atual embaixo do fogo
+    private fun carregarStreak() {
+        val alunoId = getSharedPreferences("sessao", MODE_PRIVATE).getString("id", null)
+        if (alunoId.isNullOrBlank()) {
+            txtStreak.text = "Streak: 0"
+            return
+        }
+
+        StreakHelper.verificar(
+            alunoId,
+            aoConcluir = { estado -> txtStreak.text = "Streak: ${estado.streak}" },
+            aoFalhar = {
+                // Mantém o valor que já está na tela se der erro de conexão
+            }
+        )
     }
 
     private fun carregarAulasColetivas() {

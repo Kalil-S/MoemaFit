@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -28,6 +29,24 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // ===== LEMBRAR DE MIM: se já há login salvo, vai direto para a Home =====
+        val sessao = getSharedPreferences("sessao", MODE_PRIVATE)
+        if (sessao.getBoolean("lembrar", false)) {
+            when (sessao.getString("tipoUsuario", null)) {
+                "professor" -> {
+                    startActivity(Intent(this, HomeProf::class.java))
+                    finish()
+                    return
+                }
+                "aluno" -> {
+                    startActivity(Intent(this, HomeAlunoActivity::class.java))
+                    finish()
+                    return
+                }
+            }
+        }
+
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
 
@@ -44,10 +63,15 @@ class MainActivity : AppCompatActivity() {
         val inputSenha = findViewById<TextInputEditText>(R.id.editTextTextPassword)
         val inputEmail = findViewById<TextInputEditText>(R.id.editTextTextEmailAddress)
         val txtPrimeiroLogin = findViewById<TextView>(R.id.textView)
+        val checkLembrar = findViewById<CheckBox>(R.id.checkBox)
+
+        // Ao chegar na tela de login (ex.: depois do logout) o checkbox começa desmarcado
+        checkLembrar.isChecked = false
 
         btnEntrar.setOnClickListener {
             val emailDigitado = inputEmail.text.toString().trim()
             val senhaDigitada = inputSenha.text.toString().trim()
+            val lembrar = checkLembrar.isChecked
 
             if (emailDigitado.isEmpty() || senhaDigitada.isEmpty()) {
                 Toast.makeText(this, "Preencha email e senha", Toast.LENGTH_SHORT).show()
@@ -69,6 +93,8 @@ class MainActivity : AppCompatActivity() {
                         getSharedPreferences("sessao", MODE_PRIVATE).edit {
                             putString("professorId", professorDoc.id)
                             putString("professorEmail", emailDigitado)
+                            putBoolean("lembrar", lembrar)
+                            putString("tipoUsuario", "professor")
                         }
 
                         val intent = Intent(this, HomeProf::class.java)
@@ -86,8 +112,10 @@ class MainActivity : AppCompatActivity() {
                                     Toast.makeText(this, "Bem-vindo, $nomeDoAluno!", Toast.LENGTH_SHORT).show()
                                     getSharedPreferences("sessao", MODE_PRIVATE).edit {
                                         putString("email", emailDigitado)
-                                            .putString("nome", nomeDoAluno)
-                                            .putString("id", alunoDoc.id)
+                                        putString("nome", nomeDoAluno)
+                                        putString("id", alunoDoc.id)
+                                        putBoolean("lembrar", lembrar)
+                                        putString("tipoUsuario", "aluno")
                                     }
                                     val intent = Intent(this, HomeAlunoActivity::class.java)
                                     startActivity(intent)

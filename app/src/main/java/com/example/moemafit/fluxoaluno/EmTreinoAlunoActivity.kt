@@ -59,15 +59,49 @@ class EmTreinoAlunoActivity : AppCompatActivity() {
             if (indiceAtual < exercicios.lastIndex) selecionarExercicio(indiceAtual + 1)
         }
 
-        // Finalizar -> Treino concluído
-        findViewById<MaterialButton>(R.id.btnFinalizarTreino)?.setOnClickListener {
+        // Finalizar -> registra streak/pontos e abre a tela de treino concluído
+        findViewById<MaterialButton>(R.id.btnFinalizarTreino)?.setOnClickListener { botao ->
+            botao.isEnabled = false // evita toque duplo
             timer?.cancel()
-            Toast.makeText(this, "Treino $treinoAtualKey concluído com sucesso!", Toast.LENGTH_SHORT).show()
-            startActivity(Intent(this, TreinoConcluidoActivity::class.java))
-            finish()
+            finalizarTreino(botao)
         }
 
         carregarTreino()
+    }
+
+    private fun finalizarTreino(botao: View) {
+        val alunoId = intent.getStringExtra("ALUNO_ID")
+            ?: getSharedPreferences("sessao", MODE_PRIVATE).getString("id", null)
+
+        if (alunoId.isNullOrBlank()) {
+            Toast.makeText(this, "Treino $treinoAtualKey concluído, mas não foi possível registrar o streak.", Toast.LENGTH_LONG).show()
+            startActivity(Intent(this, TreinoConcluidoActivity::class.java))
+            finish()
+            return
+        }
+
+        StreakHelper.registrarTreino(
+            alunoId,
+            aoConcluir = { resultado ->
+                val mensagem = if (resultado.jaContadoHoje) {
+                    "Treino $treinoAtualKey concluído! O streak de hoje já tinha sido contado."
+                } else {
+                    "Treino $treinoAtualKey concluído! Streak: ${resultado.estado.streak} (+${resultado.pontosGanhos} pontos)"
+                }
+                Toast.makeText(this, mensagem, Toast.LENGTH_LONG).show()
+
+                val intent = Intent(this, TreinoConcluidoActivity::class.java).apply {
+                    putExtra("PONTOS_GANHOS", resultado.pontosGanhos)
+                    putExtra("STREAK", resultado.estado.streak)
+                }
+                startActivity(intent)
+                finish()
+            },
+            aoFalhar = { e ->
+                botao.isEnabled = true
+                Toast.makeText(this, "Erro ao registrar o treino: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+        )
     }
 
     @Suppress("UNCHECKED_CAST")
