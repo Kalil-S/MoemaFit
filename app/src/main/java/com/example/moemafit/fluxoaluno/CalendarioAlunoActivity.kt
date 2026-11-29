@@ -43,6 +43,13 @@ class CalendarioAlunoActivity : AppCompatActivity() {
         txtStreak = findViewById(R.id.txtStreak)
         gridViewCalendario = findViewById(R.id.gridViewCalendario)
 
+        // 0. Logo e texto "Unifor" (topo) -> volta para a Home do aluno
+        findViewById<View>(R.id.headerLogoUnifor)?.setOnClickListener {
+            val intent = Intent(this, HomeAlunoActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            startActivity(intent)
+        }
+
         // 1. Menu Hambúrguer (Topo)
         findViewById<View>(R.id.imgMenu)?.setOnClickListener {
             startActivity(Intent(this, MenuAlunoActivity::class.java))

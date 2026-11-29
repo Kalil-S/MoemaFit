@@ -31,11 +31,13 @@ class PontosAlunoActivity : AppCompatActivity() {
         }
 
         // Clique no Logotipo da Unifor (Volta para a Home do Aluno)
-        findViewById<View>(R.id.imgLogoUnifor)?.setOnClickListener {
+        val irParaHome = View.OnClickListener {
             val intent = Intent(this, HomeAlunoActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             startActivity(intent)
         }
+        findViewById<View>(R.id.imgLogoUnifor)?.setOnClickListener(irParaHome)
+        findViewById<View>(R.id.txtUnifor)?.setOnClickListener(irParaHome) // texto "Unifor" também
 
         // Clique no Menu Hambúrguer (Abre o Menu do Aluno)
         findViewById<View>(R.id.imgMenu)?.setOnClickListener {

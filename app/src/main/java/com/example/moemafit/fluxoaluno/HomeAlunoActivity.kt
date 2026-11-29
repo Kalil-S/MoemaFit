@@ -1,6 +1,9 @@
 package com.example.moemafit.fluxoaluno
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -13,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.moemafit.R
@@ -26,6 +30,10 @@ class HomeAlunoActivity : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
     private val aulasPorData = mutableMapOf<String, String>()
+
+    // Pede permissão para notificações (Android 13+), usada nos avisos de aula coletiva
+    private val pedirPermissaoNotificacoes =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* sem ação */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,11 +71,19 @@ class HomeAlunoActivity : AppCompatActivity() {
 
         // Preenche imediatamente os 5 dias com a data atual enquanto busca o Firestore
         atualizarCardSemana()
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            pedirPermissaoNotificacoes.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     override fun onResume() {
         super.onResume()
         carregarAulasColetivas()
+        LembreteAulaScheduler.iniciar(this) // avisos de aula nova e do dia da aula
         carregarTreinoDoDia() // recarrega ao voltar (ex.: o professor editou ou reativou a ficha)
     }
 

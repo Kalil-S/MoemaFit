@@ -28,6 +28,7 @@
             android:contentDescription="Logo Unifor" />
 
         <TextView
+            android:id="@+id/txtUnifor"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Unifor"

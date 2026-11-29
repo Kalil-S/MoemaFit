@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.androidx.cardview)
     implementation("com.google.firebase:firebase-firestore-ktx:25.1.4")
     implementation(libs.androidx.exifinterface)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

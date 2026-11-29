@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -12,8 +14,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.example.moemafit.FeedbackRepository
 import com.example.moemafit.R
+import com.example.moemafit.preencherItemFeedback
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -22,6 +27,7 @@ class HomeProf : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
     private val aulasPorData = mutableMapOf<String, String>()
+    private var listenerFeedbacks: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +67,9 @@ class HomeProf : AppCompatActivity() {
         findViewById<LinearLayout>(R.id.btn_nav_buscar).setOnClickListener {
             startActivity(Intent(this, BuscarAlunoActivity::class.java))
         }
+
+        // Card de Feedbacks: 3 mais recentes, em tempo real (Firestore)
+        carregarFeedbacksNaHome()
 
         // Preenche imediatamente os 5 dias com a data atual enquanto busca o Firestore
         atualizarCardSemana()
@@ -242,5 +251,39 @@ class HomeProf : AppCompatActivity() {
 
     private fun dp(valor: Int): Int {
         return (valor * resources.displayMetrics.density).toInt()
+    }
+
+    private fun carregarFeedbacksNaHome() {
+        val container = findViewById<LinearLayout>(R.id.container_feedbacks_home)
+        val vazio = findViewById<TextView>(R.id.tv_feedbacks_home_vazio)
+
+        listenerFeedbacks = FeedbackRepository.observar(
+            limite = 3,
+            onResultado = { lista ->
+                container.removeAllViews()
+                vazio.visibility = if (lista.isEmpty()) View.VISIBLE else View.GONE
+
+                for (fb in lista) {
+                    val item = LayoutInflater.from(this)
+                        .inflate(R.layout.item_feedback_home, container, false)
+                    preencherItemFeedback(item, fb)
+                    item.setOnClickListener {
+                        val intent = Intent(this, DetalhesFeedbackActivity::class.java)
+                        intent.putExtra(DetalhesFeedbackActivity.EXTRA_FEEDBACK_ID, fb.id)
+                        startActivity(intent)
+                    }
+                    container.addView(item)
+                }
+            },
+            onErro = {
+                vazio.text = "Não foi possível carregar os feedbacks."
+                vazio.visibility = View.VISIBLE
+            }
+        )
+    }
+
+    override fun onDestroy() {
+        listenerFeedbacks?.remove()
+        super.onDestroy()
     }
 }
