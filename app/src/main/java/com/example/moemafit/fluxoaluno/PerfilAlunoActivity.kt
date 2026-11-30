@@ -120,7 +120,7 @@ class PerfilAlunoActivity : AppCompatActivity() {
             }
     }
 
-    // Objetivo, peso, validade e card da ficha vêm da ficha mais recente
+    // Objetivo, peso, validade, dias por semana e card da ficha vêm da ficha mais recente
     private fun carregarFichaAtiva(id: String) {
         db.collection("Alunos")
             .document(id)
@@ -137,6 +137,7 @@ class PerfilAlunoActivity : AppCompatActivity() {
         val txtObjetivo = findViewById<TextView>(R.id.txt_objetivo_aluno_perfil)
         val txtPeso = findViewById<TextView>(R.id.txt_peso_aluno_perfil)
         val txtValidade = findViewById<TextView>(R.id.txt_validade_aluno_perfil)
+        val txtDiasSemana = findViewById<TextView>(R.id.txt_dias_semana_aluno_perfil)
         val txtNomeFicha = findViewById<TextView>(R.id.txt_nome_ficha_perfil)
         val txtDataFicha = findViewById<TextView>(R.id.txt_data_ficha_perfil)
         val cardFicha = findViewById<MaterialCardView>(R.id.cardFichaPerfil)
@@ -145,6 +146,7 @@ class PerfilAlunoActivity : AppCompatActivity() {
             txtObjetivo.text = "--"
             txtPeso.text = "--"
             txtValidade.text = "--"
+            txtDiasSemana.text = "--"
             cardFicha.visibility = android.view.View.GONE
             return
         }
@@ -153,6 +155,13 @@ class PerfilAlunoActivity : AppCompatActivity() {
 
         txtObjetivo.text = ficha.getString("objetivo")?.takeIf { it.isNotBlank() } ?: "--"
         txtValidade.text = ficha.getString("validade")?.takeIf { it.isNotBlank() } ?: "--"
+
+        val dias = ficha.getLong("diasPorSemana") ?: 0L
+        txtDiasSemana.text = when {
+            dias <= 0L -> "--"
+            dias == 1L -> "1 dia por semana"
+            else -> "$dias dias por semana"
+        }
 
         val peso = ficha.getDouble("pesoAluno") ?: 0.0
         txtPeso.text = if (peso > 0) {

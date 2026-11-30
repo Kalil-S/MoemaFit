@@ -30,6 +30,9 @@ class CriarFicha : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
 
+    // Quantos dias por semana o aluno deve treinar (0 = ainda não escolhido)
+    private var diasPorSemana = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_criar_ficha)
@@ -41,6 +44,9 @@ class CriarFicha : AppCompatActivity() {
 
         // Peso do aluno aceita vírgula e ponto
         findViewById<EditText>(R.id.edit_peso_aluno).aceitarDecimal()
+
+        // Seletor de dias de treino por semana
+        configurarSeletorDias()
 
         // Botão de voltar no topo
         findViewById<View>(R.id.button_sair_ficha).setOnClickListener {
@@ -84,6 +90,25 @@ class CriarFicha : AppCompatActivity() {
                 calendario.get(Calendar.MONTH),
                 calendario.get(Calendar.DAY_OF_MONTH)
             ).show()
+        }
+    }
+
+    private fun rotuloDias(dias: Int): String =
+        if (dias == 1) "1 dia por semana" else "$dias dias por semana"
+
+    // Ao tocar no campo, abre a lista de 1 a 7 dias por semana
+    private fun configurarSeletorDias() {
+        val campo = findViewById<EditText>(R.id.edit_dias_semana)
+        campo.isFocusable = false
+        campo.setOnClickListener {
+            val opcoes = (1..7).map { rotuloDias(it) }.toTypedArray()
+            AlertDialog.Builder(this)
+                .setTitle("Dias de treino por semana")
+                .setItems(opcoes) { _, indice ->
+                    diasPorSemana = indice + 1
+                    campo.setText(rotuloDias(diasPorSemana))
+                }
+                .show()
         }
     }
 
@@ -183,15 +208,17 @@ class CriarFicha : AppCompatActivity() {
         val observacoes = findViewById<EditText>(R.id.edit_observacoes).text.toString().trim()
         val validade = findViewById<EditText>(R.id.edit_validade).text.toString().trim()
 
-        // Exibe o dialog caso o nome, o e-mail ou ambos não tenham sido preenchidos
-        if (nomeFicha.isEmpty() || emailAluno.isEmpty()) {
+        // Exibe o dialog caso o nome, o e-mail ou os dias por semana não tenham sido preenchidos
+        if (nomeFicha.isEmpty() || emailAluno.isEmpty() || diasPorSemana == 0) {
             val mensagemCampoFaltando = when {
                 nomeFicha.isEmpty() && emailAluno.isEmpty() ->
                     "Informe o nome da ficha e o e-mail do aluno antes de enviar."
                 nomeFicha.isEmpty() ->
                     "Informe o nome da ficha antes de enviar."
-                else ->
+                emailAluno.isEmpty() ->
                     "Informe o e-mail do aluno antes de enviar."
+                else ->
+                    "Informe quantos dias por semana o aluno deve treinar antes de enviar."
             }
 
             mostrarDialogNaoEncontrado(
@@ -237,6 +264,7 @@ class CriarFicha : AppCompatActivity() {
                     "pesoAluno" to (pesoTexto.paraDecimal() ?: 0.0),
                     "observacoes" to observacoes,
                     "validade" to validade,
+                    "diasPorSemana" to diasPorSemana,
                     "ativa" to true,
                     "dataCriacao" to FieldValue.serverTimestamp(),
                     "treinoA" to treinoA,
@@ -244,11 +272,14 @@ class CriarFicha : AppCompatActivity() {
                     "treinoC" to treinoC
                 )
 
-                // Salva na subcoleção "Fichas" dentro do documento do aluno
-                db.collection("Alunos")
-                    .document(alunoId)
-                    .collection("Fichas")
-                    .add(dadosFicha)
+                // Salva a ficha na subcoleção "Fichas" e a meta semanal no documento do aluno (usada no streak)
+                val alunoRef = db.collection("Alunos").document(alunoId)
+                val fichaRef = alunoRef.collection("Fichas").document()
+                val lote = db.batch()
+                lote.set(fichaRef, dadosFicha)
+                lote.update(alunoRef, "diasPorSemana", diasPorSemana)
+
+                lote.commit()
                     .addOnSuccessListener {
                         btnEnviar.isEnabled = true
                         btnEnviar.text = "Enviar"

@@ -21,6 +21,10 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
     private var alunoId: String? = null
     private var fichaId: String? = null
 
+    // Linhas do pill de informações (objetivo, meta, validade, obs) e se a ficha tem meta semanal
+    private var linhasInfo: List<String> = emptyList()
+    private var temMetaSemanal = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_minha_ficha)
@@ -37,6 +41,12 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnIniciarTreinoC).setOnClickListener { abrirTreino("C") }
 
         carregarFicha()
+    }
+
+    // Atualiza o progresso da semana ao voltar de um treino
+    override fun onResume() {
+        super.onResume()
+        carregarProgresso()
     }
 
     private fun abrirTreino(treino: String) {
@@ -93,19 +103,44 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
             }
     }
 
+    private fun rotuloDias(dias: Long): String =
+        if (dias == 1L) "1 dia por semana" else "$dias dias por semana"
+
+    // Mostra as linhas de informação e, se houver, o progresso da semana
+    private fun mostrarInfo(progresso: String? = null) {
+        val linhas = linhasInfo + listOfNotNull(progresso)
+        findViewById<TextView>(R.id.txtInfoFicha).apply {
+            text = linhas.joinToString("\n")
+            visibility = if (linhas.isEmpty()) View.GONE else View.VISIBLE
+        }
+    }
+
+    // Quantos treinos o aluno já fez na semana (confere também se o streak foi perdido)
+    private fun carregarProgresso() {
+        val id = alunoId ?: return
+        if (!temMetaSemanal) return
+
+        StreakHelper.verificar(id, aoConcluir = { estado ->
+            mostrarInfo("Esta semana: ${estado.treinosNaSemana}/${estado.diasPorSemana} treinos")
+        })
+    }
+
     private fun preencherTela(ficha: DocumentSnapshot) {
         findViewById<TextView>(R.id.txtTituloFicha).text =
             ficha.getString("nomeFicha")?.takeIf { it.isNotBlank() } ?: "Minha Ficha"
 
         val partes = mutableListOf<String>()
         ficha.getString("objetivo")?.takeIf { it.isNotBlank() }?.let { partes.add("Objetivo: $it") }
+
+        val dias = ficha.getLong("diasPorSemana") ?: 0L
+        if (dias > 0L) partes.add("Treino: ${rotuloDias(dias)}")
+
         ficha.getString("validade")?.takeIf { it.isNotBlank() }?.let { partes.add("Válida até $it") }
         ficha.getString("observacoes")?.takeIf { it.isNotBlank() }?.let { partes.add("Obs: $it") }
 
-        findViewById<TextView>(R.id.txtInfoFicha).apply {
-            text = partes.joinToString("\n")
-            visibility = if (partes.isEmpty()) View.GONE else View.VISIBLE
-        }
+        linhasInfo = partes
+        temMetaSemanal = dias > 0L
+        mostrarInfo()
 
         val temA = montarTreino(ficha, "treinoA", R.id.card_treino_a, R.id.container_treino_a)
         val temB = montarTreino(ficha, "treinoB", R.id.card_treino_b, R.id.container_treino_b)
@@ -116,6 +151,8 @@ class MinhaFichaAlunoActivity : AppCompatActivity() {
             return
         }
         findViewById<TextView>(R.id.txtStatusFicha).visibility = View.GONE
+
+        carregarProgresso()
     }
 
     // Retorna true se o treino tem exercícios

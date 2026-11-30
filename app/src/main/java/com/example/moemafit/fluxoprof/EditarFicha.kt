@@ -17,14 +17,28 @@ import androidx.appcompat.app.AppCompatActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.firebase.firestore.FirebaseFirestore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class EditarFichaActivity : AppCompatActivity() {
+
+    private val db = FirebaseFirestore.getInstance()
+
+    // Enviados por quem abre esta tela (ex.: PerfilAlunoAchadoActivity) para salvar no Firestore
+    private var alunoId: String? = null
+    private var fichaId: String? = null
+
+    // Dias de treino por semana (0 = ainda não definido)
+    private var diasPorSemana = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_editar_ficha)
+
+        alunoId = intent.getStringExtra("ALUNO_ID")
+        fichaId = intent.getStringExtra("FICHA_ID")
 
         findViewById<ImageButton>(R.id.btn_voltar_detalhes_coletiva).setOnClickListener {
             finish()
@@ -38,6 +52,12 @@ class EditarFichaActivity : AppCompatActivity() {
             abrirDialogSalvar()
         }
 
+        // Dias de treino por semana
+        findViewById<MaterialCardView>(R.id.card_dias_semana).setOnClickListener {
+            abrirSeletorDias()
+        }
+        carregarDiasPorSemana()
+
         val cardTreinoA = findViewById<MaterialCardView>(R.id.card_editar_treino_a)
         val cardTreinoB = findViewById<MaterialCardView>(R.id.card_editar_treino_b)
         val cardTreinoC = findViewById<MaterialCardView>(R.id.card_editar_treino_c)
@@ -48,6 +68,42 @@ class EditarFichaActivity : AppCompatActivity() {
     }
 
     private fun dp(valor: Int) = (valor * resources.displayMetrics.density).toInt()
+
+    private fun rotuloDias(dias: Int): String =
+        if (dias == 1) "1 dia por semana" else "$dias dias por semana"
+
+    private fun atualizarTextoDias() {
+        findViewById<TextView>(R.id.txt_dias_semana_editar).text =
+            if (diasPorSemana == 0) "Toque para definir" else rotuloDias(diasPorSemana)
+    }
+
+    // Se a tela recebeu a ficha, mostra a meta que já está salva
+    private fun carregarDiasPorSemana() {
+        val aId = alunoId
+        val fId = fichaId
+        if (aId.isNullOrBlank() || fId.isNullOrBlank()) {
+            atualizarTextoDias()
+            return
+        }
+
+        db.collection("Alunos").document(aId).collection("Fichas").document(fId).get()
+            .addOnSuccessListener { doc ->
+                diasPorSemana = (doc.getLong("diasPorSemana") ?: 0L).toInt()
+                atualizarTextoDias()
+            }
+            .addOnFailureListener { atualizarTextoDias() }
+    }
+
+    private fun abrirSeletorDias() {
+        val opcoes = (1..7).map { rotuloDias(it) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("Dias de treino por semana")
+            .setItems(opcoes) { _, indice ->
+                diasPorSemana = indice + 1
+                atualizarTextoDias()
+            }
+            .show()
+    }
 
     private fun abrirEdicaoTreino(card: MaterialCardView, titulo: String) {
         val conteudo = card.getChildAt(0) as LinearLayout
@@ -127,6 +183,40 @@ class EditarFichaActivity : AppCompatActivity() {
             .show()
     }
 
+    // Salva os dias por semana na ficha e no aluno (usado no streak). Sem ficha recebida, só segue.
+    private fun salvarDiasPorSemana(aoConcluir: () -> Unit) {
+        val aId = alunoId
+        val fId = fichaId
+        if (aId.isNullOrBlank() || fId.isNullOrBlank() || diasPorSemana == 0) {
+            aoConcluir()
+            return
+        }
+
+        val alunoRef = db.collection("Alunos").document(aId)
+        val fichaRef = alunoRef.collection("Fichas").document(fId)
+
+        val lote = db.batch()
+        lote.update(fichaRef, "diasPorSemana", diasPorSemana)
+        lote.update(alunoRef, "diasPorSemana", diasPorSemana)
+
+        lote.commit()
+            .addOnSuccessListener { aoConcluir() }
+            .addOnFailureListener { e ->
+                Toast.makeText(this, "Erro ao salvar os dias por semana: ${e.message}", Toast.LENGTH_LONG).show()
+            }
+    }
+
+    private fun concluirEdicao() {
+        val data = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date())
+        Toast.makeText(this, "Edição salva com sucesso!", Toast.LENGTH_SHORT).show()
+
+        val intent = Intent(this, PerfilAlunoAchadoActivity::class.java)
+        intent.putExtra("data_alteracao", data)
+        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        startActivity(intent)
+        finish()
+    }
+
     private fun abrirDialogSalvar() {
         val dialog = Dialog(this)
         dialog.setContentView(R.layout.dialog_confirmacao_salvar_edicao_ficha)
@@ -146,15 +236,7 @@ class EditarFichaActivity : AppCompatActivity() {
 
         btnSim?.setOnClickListener {
             dialog.dismiss()
-
-            val data = SimpleDateFormat("dd/MM/yyyy", Locale("pt", "BR")).format(Date())
-            Toast.makeText(this, "Edição salva com sucesso!", Toast.LENGTH_SHORT).show()
-
-            val intent = Intent(this, PerfilAlunoAchadoActivity::class.java)
-            intent.putExtra("data_alteracao", data)
-            intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            startActivity(intent)
-            finish()
+            salvarDiasPorSemana { concluirEdicao() }
         }
 
         dialog.show()
