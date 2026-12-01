@@ -52,8 +52,8 @@ class LembreteProfessorWorker(context: Context, params: WorkerParameters) : Work
         private const val KEY_AVISOS_DO_DIA = "avisos_do_dia"
 
         private const val CHANNEL_ID = "moemafit_notificacoes" // mesmo canal da tela de Configurações
-        private const val HORA_INICIO = 7  // não avisa antes das 07:00
-        private const val HORA_FIM = 22    // nem a partir das 22:00
+        private const val HORA_INICIO = 0
+        private const val HORA_FIM = 24
         private const val ID_VARIOS_FEEDBACKS = 4101
 
         // Evita avisos repetidos se duas verificações rodarem ao mesmo tempo
