@@ -29,9 +29,10 @@
             app:tint="#0A42E4" />
 
         <TextView
+            android:id="@+id/txt_titulo_editar"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Editando Ficha Carolina"
+            android:text="Carregando ficha..."
             android:textColor="#0A42E4"
             android:textSize="20sp"
             android:textStyle="bold"
@@ -57,29 +58,86 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <LinearLayout
+            <!-- CARD INFORMAÇÕES GERAIS (CLICÁVEL PARA EDITAR) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/card_editar_info_geral"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
-                android:orientation="horizontal">
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Objetivo: Hipertrofia"
-                    android:textColor="#888888"
-                    android:textSize="14sp" />
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Peso: 56,80 kg"
-                    android:textColor="#888888"
-                    android:textSize="14sp" />
-            </LinearLayout>
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="1dp"
+                app:strokeColor="#D0DCFF"
+                app:strokeWidth="1dp">
 
-            <!-- ============================== -->
-            <!-- CARD TREINO A (MODO EDIÇÃO)    -->
-            <!-- ============================== -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/txt_objetivo_editar"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Objetivo: -"
+                            android:textColor="#555555"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/txt_peso_editar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            android:text="Peso: -"
+                            android:textColor="#555555"
+                            android:textSize="14sp" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:src="@android:drawable/ic_menu_edit"
+                            app:tint="#0A42E4" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/txt_dias_semana_editar"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Frequência: -"
+                            android:textColor="#0A42E4"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/txt_validade_editar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Validade: -"
+                            android:textColor="#777777"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- CARD TREINO A -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_editar_treino_a"
                 android:layout_width="match_parent"
@@ -120,7 +178,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@android:drawable/ic_menu_edit"
-                            app:tint="#0A42E4"/>
+                            app:tint="#0A42E4" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -135,43 +193,15 @@
                         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="Des." android:textAlignment="center" android:textColor="#A0A0A0" android:textSize="12sp" android:textStyle="bold" />
                     </LinearLayout>
 
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Cadeira extensora" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="12" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Cadeira flexora" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="12" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Cadeira abdutora" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="12" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Puxador triângulo" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="12" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/container_editar_treino_a"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ============================== -->
-            <!-- CARD TREINO B (MODO EDIÇÃO)    -->
-            <!-- ============================== -->
+            <!-- CARD TREINO B -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_editar_treino_b"
                 android:layout_width="match_parent"
@@ -212,7 +242,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@android:drawable/ic_menu_edit"
-                            app:tint="#0A42E4"/>
+                            app:tint="#0A42E4" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -227,52 +257,15 @@
                         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="Des." android:textAlignment="center" android:textColor="#A0A0A0" android:textSize="12sp" android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Linhas do Treino B -->
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Glúteo 4 apoios" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="6" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Cadeira extensora" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="6" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Stiff" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="6" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Avanço com halter" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="6" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="30s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Abdutora remador" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="20" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="1 min" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/container_editar_treino_b"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ============================== -->
-            <!-- CARD TREINO C (MODO EDIÇÃO)    -->
-            <!-- ============================== -->
+            <!-- CARD TREINO C -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_editar_treino_c"
                 android:layout_width="match_parent"
@@ -313,7 +306,7 @@
                             android:layout_width="20dp"
                             android:layout_height="20dp"
                             android:src="@android:drawable/ic_menu_edit"
-                            app:tint="#0A42E4"/>
+                            app:tint="#0A42E4" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -328,30 +321,11 @@
                         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="Des." android:textAlignment="center" android:textColor="#A0A0A0" android:textSize="12sp" android:textStyle="bold" />
                     </LinearLayout>
 
-                    <!-- Linhas do Treino C -->
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Rosca alternada" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="20" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="45s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Remada baixa" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="20" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="45s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
-                    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginBottom="8dp" android:background="#F0F0F0" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="3" android:text="Elevação lateral" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="3" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="20" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="-" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.5" android:text="45s" android:textAlignment="center" android:textColor="#333333" android:textSize="14sp" />
-                    </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/container_editar_treino_c"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -371,7 +345,6 @@
         android:weightSum="2"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <!-- Botão Cancelar com estilo Neutro (Cinza) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_cancelar"
             style="?attr/materialButtonOutlinedStyle"
@@ -383,7 +356,6 @@
             android:textColor="#555555"
             app:strokeColor="#CCCCCC" />
 
-        <!-- Botão Salvar Principal (Azul) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_salvar_pre_cadastro"
             android:layout_width="0dp"
