@@ -57,6 +57,7 @@ class MenuActivity : AppCompatActivity() {
 
             // Limpa a sessão (desliga o "lembrar de mim") antes de voltar ao login
             getSharedPreferences("sessao", MODE_PRIVATE).edit(commit = true) { clear() }
+            LembreteProfessorScheduler.parar(this) // para os avisos deste professor
 
             val intent = Intent(this, MainActivity::class.java)
             intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
