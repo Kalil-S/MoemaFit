@@ -93,6 +93,18 @@ class FichaAlunoAchadoActivity : AppCompatActivity() {
                         if (peso == 0.0) "Peso: -"
                         else "Peso: ${String.format(Locale("pt", "BR"), "%.2f", peso)} kg"
 
+                    val diasSemana = (doc.get("diasSemana") as? Number)?.toInt()
+                        ?: doc.get("diasSemana")?.toString()?.toIntOrNull()
+                        ?: 0
+                    findViewById<TextView>(R.id.txt_dias_semana)?.apply {
+                        if (diasSemana > 0) {
+                            text = "Frequência: $diasSemana ${if (diasSemana == 1) "dia" else "dias"} por semana"
+                            visibility = View.VISIBLE
+                        } else {
+                            visibility = View.GONE
+                        }
+                    }
+
                     val ativaRaw = doc.get("ativa")
                     fichaEstaAtiva = when (ativaRaw) {
                         is Boolean -> ativaRaw

@@ -64,7 +64,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
+                android:layout_marginBottom="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -107,6 +107,18 @@
                         android:textStyle="bold" />
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
+
+            <!-- Frequência semanal (exibido somente quando diasSemana > 0) -->
+            <TextView
+                android:id="@+id/txt_dias_semana"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:text="Frequência: -"
+                android:textColor="#0A42E4"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
 
             <!-- TREINO A (preenchido dinamicamente pelo Kotlin) -->
             <com.google.android.material.card.MaterialCardView
