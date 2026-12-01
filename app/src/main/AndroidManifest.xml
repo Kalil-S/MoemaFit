@@ -92,6 +92,11 @@
             android:name=".fluxoaluno.TreinoConcluidoActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".fluxoaluno.ChatBotActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

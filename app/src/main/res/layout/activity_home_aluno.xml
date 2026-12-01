@@ -67,7 +67,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:fillViewport="true"
-        android:paddingBottom="24dp"
+        android:paddingBottom="88dp"
         android:scrollbars="none"
         app:layout_constraintBottom_toTopOf="@+id/bottom_nav_mock"
         app:layout_constraintTop_toBottomOf="@+id/toolbarLayout">
@@ -431,6 +431,23 @@
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- ============================== -->
+    <!-- BOTÃO FLUTUANTE DO CHATBOT     -->
+    <!-- ============================== -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fab_chatbot_aluno"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="16dp"
+        android:contentDescription="Abrir Assistente Virtual"
+        android:src="@android:drawable/stat_notify_chat"
+        app:backgroundTint="#0A42E4"
+        app:elevation="6dp"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_nav_mock"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:tint="#FFFFFF" />
 
     <!-- ============================== -->
     <!-- RODAPÉ (Navegação Inferior Aluno com 3 Itens) -->

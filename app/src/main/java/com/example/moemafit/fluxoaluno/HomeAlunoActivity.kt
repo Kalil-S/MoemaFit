@@ -3,10 +3,10 @@ package com.example.moemafit.fluxoaluno
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -30,6 +30,7 @@ class HomeAlunoActivity : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
     private val aulasPorData = mutableMapOf<String, String>()
+    private var alunoIdAtual: String? = null
 
     // Pede permissão para notificações (Android 13+), usada nos avisos de aula coletiva
     private val pedirPermissaoNotificacoes =
@@ -38,6 +39,8 @@ class HomeAlunoActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home_aluno)
+
+        alunoIdAtual = getSharedPreferences("sessao", MODE_PRIVATE).getString("id", null)
 
         // Botão do calendário no card azul da home do aluno
         findViewById<ImageButton>(R.id.btn_calendario_full)?.setOnClickListener {
@@ -69,6 +72,14 @@ class HomeAlunoActivity : AppCompatActivity() {
             startActivity(Intent(this, MinhaFichaAlunoActivity::class.java))
         }
 
+        // Botão flutuante do Chatbot
+        findViewById<View>(R.id.fab_chatbot_aluno).setOnClickListener {
+            val intent = Intent(this, ChatBotActivity::class.java).apply {
+                putExtra("ALUNO_ID", alunoIdAtual)
+            }
+            startActivity(intent)
+        }
+
         // Preenche imediatamente os 5 dias com a data atual enquanto busca o Firestore
         atualizarCardSemana()
 
@@ -97,15 +108,22 @@ class HomeAlunoActivity : AppCompatActivity() {
         val email = sessao.getString("email", null)
 
         when {
-            !alunoId.isNullOrBlank() -> buscarFichaAtiva(alunoId)
+            !alunoId.isNullOrBlank() -> {
+                alunoIdAtual = alunoId
+                buscarFichaAtiva(alunoId)
+            }
 
             // Sessões antigas podem não ter o id: acha o aluno pelo e-mail
             !email.isNullOrBlank() -> {
                 db.collection("Alunos").whereEqualTo("Email", email).limit(1).get()
                     .addOnSuccessListener { alunos ->
                         val id = alunos.documents.firstOrNull()?.id
-                        if (id != null) buscarFichaAtiva(id)
-                        else mostrarStatusTreino("Seu cadastro de aluno não foi encontrado.")
+                        if (id != null) {
+                            alunoIdAtual = id
+                            buscarFichaAtiva(id)
+                        } else {
+                            mostrarStatusTreino("Seu cadastro de aluno não foi encontrado.")
+                        }
                     }
                     .addOnFailureListener {
                         mostrarStatusTreino("Não foi possível carregar seu treino.")
@@ -145,10 +163,17 @@ class HomeAlunoActivity : AppCompatActivity() {
     // Treinos sem exercícios não aparecem.
     @Suppress("UNCHECKED_CAST")
     private fun preencherTreinos(ficha: DocumentSnapshot) {
+
         val treinos: List<Pair<String, List<Map<String, Any>>>> =
             listOf("A", "B", "C").mapNotNull { letra ->
+
                 val lista = ficha.get("treino$letra") as? List<Map<String, Any>>
-                if (lista.isNullOrEmpty()) null else letra to lista
+
+                if (lista.isNullOrEmpty()) {
+                    null
+                } else {
+                    letra to lista
+                }
             }
 
         if (treinos.isEmpty()) {
@@ -156,20 +181,30 @@ class HomeAlunoActivity : AppCompatActivity() {
             return
         }
 
-        val nomeFicha = ficha.getString("nomeFicha")?.takeIf { it.isNotBlank() } ?: "Minha ficha"
+        val nomeFicha = ficha.getString("nomeFicha")
+            ?.takeIf { it.isNotBlank() }
+            ?: "Minha ficha"
 
         findViewById<TextView>(R.id.txt_titulo_treino_dia).text = "Meu Treino"
+
         findViewById<TextView>(R.id.txt_subtitulo_treino_dia).text = nomeFicha
+
         findViewById<TextView>(R.id.txt_status_treino_dia).visibility = View.GONE
+
         findViewById<TextView>(R.id.txt_mais_exercicios).visibility = View.GONE
 
         val container = findViewById<LinearLayout>(R.id.container_exercicios_dia)
+
         container.removeAllViews()
         container.visibility = View.VISIBLE
 
         treinos.forEachIndexed { indice, (letra, exercicios) ->
+
             container.addView(criarTituloTreino(letra, indice > 0))
-            exercicios.forEach { ex -> container.addView(criarLinhaExercicio(container, ex)) }
+
+            exercicios.forEach { ex ->
+                container.addView(criarLinhaExercicio(container, ex))
+            }
         }
     }
 
