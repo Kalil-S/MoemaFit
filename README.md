@@ -83,3 +83,22 @@ Análise comparativa realizada para identificar diferenciais competitivos e lacu
 1. Clone o repositório:
   ```bash
   git clone [https://github.com/SeuUsuario/moema-fit.git](https://github.com/SeuUsuario/moema-fit.git)
+  ```
+
+---
+
+## Implementações Futuras
+Como evolução do projeto e preparação para um possível adoção institucional definitiva, estão mapeadas as seguintes melhorias:
+
+- **Integração Institucional (SSO / Recepção):** Conexão com a base de dados acadêmica UNIFOR para validação automática de matrículas ativas e bloqueio em caso de trancamento ou inadimplência de visitantes.
+- **Mídias Demonstrativas (GIFs / Vídeos):** Inclusão de animações demonstrativas para cada exercício com suporte a cache local para consulta offline.
+- **Dashboard Analítico de Evolução:** Gráficos de progressão de carga, histórico de medidas corporais (IMC, percentual de gordura) e frequência mensal do praticante.
+- **Expansão da Gameficação:** Ranking mensal entre praticantes, conquistas (*badges*) por metas atingidas e novos itens ou benefícios reais na loja virtual.
+- **Gestão Avançada de Manutenção:** Painel dedicado ao acompanhamento do ciclo de vida dos chamados de aparelhos defeituosos (*Aberto*, *Em Manutenção*, *Concluído*) com notificação ao aluno reportou o problema.
+
+---
+
+## Referências
+
+- **ANDERSON, David J.** *Kanban: Successful Evolutionary Change for Your Technology Business.* Sequim: Blue Hole Press, 2010.
+- **PRESSMAN, Roger S.; MAXIM, Bruce R.** *Engenharia de Software: uma abordagem profissional.* 8. ed. Porto Alegre: AMGH, 2016.
