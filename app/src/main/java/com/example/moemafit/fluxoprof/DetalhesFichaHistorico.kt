@@ -23,6 +23,9 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
 
     private lateinit var ref: DocumentReference
 
+    // Dias de treino por semana da ficha (0 = ficha sem meta definida)
+    private var diasPorSemana: Long = 0L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_detalhes_ficha_historico_prof)
@@ -68,6 +71,10 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
                     if (peso == 0.0) "Peso: -"
                     else "Peso: ${String.format(Locale("pt", "BR"), "%.2f", peso)} kg"
 
+                diasPorSemana = doc.getLong("diasPorSemana") ?: 0L
+                findViewById<TextView>(R.id.txt_dias_semana).text =
+                    "Treino: ${rotuloDias(diasPorSemana)}"
+
                 aplicarStatus(doc.getBoolean("ativa") ?: false)
 
                 preencherTreino(doc.get("treinoA"), R.id.card_treino_a, R.id.container_treino_a)
@@ -78,6 +85,13 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
                 android.util.Log.e("HISTORICO", "Erro na consulta", e)
                 Toast.makeText(this, "Erro ao carregar fichas. Veja o Logcat.", Toast.LENGTH_LONG).show()
             }
+    }
+
+    // 0 -> "-", 1 -> "1 dia por semana", 3 -> "3 dias por semana"
+    private fun rotuloDias(dias: Long): String = when {
+        dias <= 0L -> "-"
+        dias == 1L -> "1 dia por semana"
+        else -> "$dias dias por semana"
     }
 
     // Mostra ATIVA/INATIVA e esconde o botão Reativar quando a ficha já está ativa
@@ -192,6 +206,16 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
                     "ativa", true,
                     "dataAlteracao", FieldValue.serverTimestamp()
                 )
+
+                // A meta semanal do streak fica no documento do aluno (Alunos/{id}):
+                // acompanha a ficha reativada. Sem meta na ficha, volta à regra de treinar todo dia.
+                ref.parent.parent?.let { alunoRef ->
+                    if (diasPorSemana > 0L) {
+                        batch.update(alunoRef, "diasPorSemana", diasPorSemana)
+                    } else {
+                        batch.update(alunoRef, "diasPorSemana", FieldValue.delete())
+                    }
+                }
 
                 batch.commit()
                     .addOnSuccessListener {
