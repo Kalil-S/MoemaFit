@@ -22,8 +22,6 @@ import java.util.Locale
 class DetalhesFichaHistoricoActivity : AppCompatActivity() {
 
     private lateinit var ref: DocumentReference
-
-    // Dias de treino por semana da ficha (0 = ficha sem meta definida)
     private var diasPorSemana: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,8 +69,8 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
                     if (peso == 0.0) "Peso: -"
                     else "Peso: ${String.format(Locale("pt", "BR"), "%.2f", peso)} kg"
 
-                diasPorSemana = doc.getLong("diasPorSemana") ?: 0L
-                findViewById<TextView>(R.id.txt_dias_semana).text =
+                diasPorSemana = doc.getLong("diasPorSemana") ?: doc.getLong("diasSemana") ?: 0L
+                findViewById<TextView>(R.id.txt_dias_semana)?.text =
                     "Treino: ${rotuloDias(diasPorSemana)}"
 
                 aplicarStatus(doc.getBoolean("ativa") ?: false)
@@ -87,14 +85,12 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
             }
     }
 
-    // 0 -> "-", 1 -> "1 dia por semana", 3 -> "3 dias por semana"
     private fun rotuloDias(dias: Long): String = when {
         dias <= 0L -> "-"
         dias == 1L -> "1 dia por semana"
         else -> "$dias dias por semana"
     }
 
-    // Mostra ATIVA/INATIVA e esconde o botão Reativar quando a ficha já está ativa
     private fun aplicarStatus(ativa: Boolean) {
         val badge = findViewById<MaterialCardView>(R.id.badge_status)
         val txt = findViewById<TextView>(R.id.txt_status)
@@ -113,22 +109,28 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
             if (ativa) View.GONE else View.VISIBLE
     }
 
-    // Monta as linhas da tabela de um treino. Se o treino estiver vazio, esconde o card.
-    private fun preencherTreino(dados: Any?, cardId: Int, containerId: Int) {
+    private fun preencherTreino(
+        dados: Any?,
+        cardId: Int,
+        containerId: Int
+    ) {
         @Suppress("UNCHECKED_CAST")
         val exercicios = dados as? List<Map<String, Any>> ?: emptyList()
 
         val card = findViewById<MaterialCardView>(cardId)
         val container = findViewById<LinearLayout>(containerId)
+
         container.removeAllViews()
 
         if (exercicios.isEmpty()) {
             card.visibility = View.GONE
             return
         }
+
         card.visibility = View.VISIBLE
 
         exercicios.forEachIndexed { indice, ex ->
+
             val nome = ex["nome"] as? String ?: "-"
             val series = (ex["series"] as? Number)?.toInt() ?: 0
             val reps = (ex["repeticoes"] as? Number)?.toInt() ?: 0
@@ -142,9 +144,9 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
                 formatarCarga(carga),
                 descanso
             )
+
             container.addView(criarLinha(textos))
 
-            // Divisória entre linhas (menos depois da última)
             if (indice < exercicios.size - 1) {
                 container.addView(criarDivisoria())
             }
@@ -181,7 +183,6 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
         ).apply { bottomMargin = dp(8) }
     }
 
-    // 0 -> "-", 20.0 -> "20", 12.5 -> "12,5"
     private fun formatarCarga(carga: Double): String = when {
         carga == 0.0 -> "-"
         carga % 1.0 == 0.0 -> carga.toInt().toString()
@@ -189,7 +190,6 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
     }
 
     private fun reativarFicha() {
-        // ref.parent = Alunos/{id}/Fichas, onde estão todas as fichas desse aluno
         ref.parent
             .whereEqualTo("ativa", true)
             .get()
@@ -207,8 +207,6 @@ class DetalhesFichaHistoricoActivity : AppCompatActivity() {
                     "dataAlteracao", FieldValue.serverTimestamp()
                 )
 
-                // A meta semanal do streak fica no documento do aluno (Alunos/{id}):
-                // acompanha a ficha reativada. Sem meta na ficha, volta à regra de treinar todo dia.
                 ref.parent.parent?.let { alunoRef ->
                     if (diasPorSemana > 0L) {
                         batch.update(alunoRef, "diasPorSemana", diasPorSemana)

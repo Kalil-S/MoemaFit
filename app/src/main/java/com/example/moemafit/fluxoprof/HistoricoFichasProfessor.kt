@@ -37,7 +37,6 @@ class HistoricoFichasProfessorActivity : AppCompatActivity() {
         }
     }
 
-    // Recarrega sempre que a tela volta a aparecer (depois de reativar, excluir ou criar ficha)
     override fun onResume() {
         super.onResume()
         carregarFichas()
@@ -52,14 +51,12 @@ class HistoricoFichasProfessorActivity : AppCompatActivity() {
             return
         }
 
-        // Busca em TODAS as subcoleções "Fichas" (Alunos/{id}/Fichas) só as deste professor
         db.collectionGroup("Fichas")
             .whereEqualTo("professorId", professorId)
             .get()
             .addOnSuccessListener { resultado ->
                 containerCards.removeAllViews()
 
-                // Mais recentes primeiro (ordenado aqui para não exigir índice composto)
                 val fichas = resultado.documents.sortedByDescending {
                     it.getTimestamp("dataCriacao")?.seconds ?: 0L
                 }
@@ -75,13 +72,20 @@ class HistoricoFichasProfessorActivity : AppCompatActivity() {
                         ?: "Ficha de $alunoNome"
                     val ativa = doc.getBoolean("ativa") ?: false
                     val alterada = doc.getTimestamp("dataAlteracao")
+                    val diasPorSemana = doc.getLong("diasPorSemana") ?: doc.getLong("diasSemana") ?: 0L
+
+                    val textoDias = if (diasPorSemana > 0L) {
+                        "  •  $diasPorSemana ${if (diasPorSemana == 1L) "dia" else "dias"}/sem"
+                    } else {
+                        ""
+                    }
 
                     item.findViewById<TextView>(R.id.txtNomeFicha).text = nomeFicha
                     item.findViewById<TextView>(R.id.txtAluno).text = "Aluno: $alunoNome"
                     item.findViewById<TextView>(R.id.txtEmail).text =
                         "E-mail: ${doc.getString("alunoEmail") ?: "-"}"
                     item.findViewById<TextView>(R.id.txtCriada).text =
-                        "Criada: ${formatar(doc.getTimestamp("dataCriacao"))}"
+                        "Criada: ${formatar(doc.getTimestamp("dataCriacao"))}$textoDias"
 
                     val txtAlterada = item.findViewById<TextView>(R.id.txtAlterada)
                     if (alterada != null) {
@@ -91,7 +95,6 @@ class HistoricoFichasProfessorActivity : AppCompatActivity() {
                         txtAlterada.visibility = View.GONE
                     }
 
-                    // Badge ATIVA / INATIVA
                     val badge = item.findViewById<MaterialCardView>(R.id.badgeStatus)
                     val txtStatus = item.findViewById<TextView>(R.id.txtStatus)
                     if (ativa) {
@@ -104,7 +107,6 @@ class HistoricoFichasProfessorActivity : AppCompatActivity() {
                         badge.setCardBackgroundColor(Color.parseColor("#F1F3F4"))
                     }
 
-                    // A ficha está dentro do aluno, então enviamos o CAMINHO completo do documento
                     item.findViewById<MaterialCardView>(R.id.cardFicha).setOnClickListener {
                         val intent = Intent(this, DetalhesFichaHistoricoActivity::class.java)
                         intent.putExtra("FICHA_PATH", doc.reference.path)

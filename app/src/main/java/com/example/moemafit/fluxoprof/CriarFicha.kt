@@ -35,28 +35,22 @@ class CriarFicha : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_criar_ficha)
 
-        // Preenche automaticamente o e-mail se vier da tela PerfilAlunoAchadoActivity
         intent.getStringExtra("ALUNO_EMAIL")?.takeIf { it.isNotBlank() }?.let { email ->
             findViewById<EditText>(R.id.edit_email_aluno).setText(email)
         }
 
-        // Configura campos das linhas fixas do XML (Treinos A, B e C)
         inicializarLinhasExistentes(findViewById(R.id.container_exercicios_a))
         inicializarLinhasExistentes(findViewById(R.id.container_exercicios_b))
         inicializarLinhasExistentes(findViewById(R.id.container_exercicios_c))
 
-        // Peso do aluno aceita vírgula e ponto
         findViewById<EditText>(R.id.edit_peso_aluno).aceitarDecimal()
 
-        // Seletor de dias de treino por semana (1 a 7 dias)
         configurarSeletorDiasSemana()
 
-        // Botão de voltar no topo
         findViewById<View>(R.id.button_sair_ficha).setOnClickListener {
             finish()
         }
 
-        // Adicionar exercícios
         findViewById<MaterialButton>(R.id.btn_add_exercicio_a).setOnClickListener {
             adicionarExercicio(R.id.container_exercicios_a)
         }
@@ -67,17 +61,14 @@ class CriarFicha : AppCompatActivity() {
             adicionarExercicio(R.id.container_exercicios_c)
         }
 
-        // Botão Enviar -> Valida, busca o aluno e salva no Firestore
         findViewById<MaterialButton>(R.id.btn_enviar).setOnClickListener {
             salvarFichaNoAluno()
         }
 
-        // Botão Cancelar
         findViewById<MaterialButton>(R.id.btn_cancelar).setOnClickListener {
             finish()
         }
 
-        // Selecionar a data de validade
         val campoValidade = findViewById<EditText>(R.id.edit_validade)
         campoValidade.isFocusable = false
         campoValidade.setOnClickListener {
@@ -194,13 +185,20 @@ class CriarFicha : AppCompatActivity() {
         val min = totalSegundos / 60
         val seg = totalSegundos % 60
         return when {
-            min > 0 && seg > 0 -> "$min min $seg seg"
+            min > 0 && seg > 0 -> "$min min$seg seg"
             min > 0 -> "$min min"
             else -> "$seg seg"
         }
     }
 
     private fun salvarFichaNoAluno() {
+        val professorId = getSharedPreferences("sessao", MODE_PRIVATE)
+            .getString("professorId", null)
+        if (professorId.isNullOrBlank()) {
+            Toast.makeText(this, "Sessão expirada. Faça login novamente.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val nomeFicha = findViewById<EditText>(R.id.edit_nome_ficha).text.toString().trim()
         val emailAluno = findViewById<EditText>(R.id.edit_email_aluno).text.toString().trim()
         val objetivo = findViewById<EditText>(R.id.edit_objetivo).text.toString().trim()
@@ -245,6 +243,7 @@ class CriarFicha : AppCompatActivity() {
                 val alunoDoc = querySnapshot.documents[0]
                 val alunoId = alunoDoc.id
                 val alunoNome = alunoDoc.getString("Nome") ?: ""
+                val fichasCollection = db.collection("Alunos").document(alunoId).collection("Fichas")
 
                 val treinoA = extrairExercicios(R.id.container_exercicios_a)
                 val treinoB = extrairExercicios(R.id.container_exercicios_b)
@@ -252,12 +251,13 @@ class CriarFicha : AppCompatActivity() {
 
                 val dadosFicha = hashMapOf(
                     "nomeFicha" to nomeFicha,
+                    "professorId" to professorId,
                     "alunoId" to alunoId,
                     "alunoNome" to alunoNome,
                     "alunoEmail" to emailAluno,
                     "objetivo" to objetivo,
                     "pesoAluno" to (pesoTexto.paraDecimal() ?: 0.0),
-                    "diasSemana" to diasSemanaSelecionado,
+                    "diasPorSemana" to diasSemanaSelecionado.toLong(),
                     "observacoes" to observacoes,
                     "validade" to validade,
                     "ativa" to true,
@@ -267,19 +267,35 @@ class CriarFicha : AppCompatActivity() {
                     "treinoC" to treinoC
                 )
 
-                db.collection("Alunos")
-                    .document(alunoId)
-                    .collection("Fichas")
-                    .add(dadosFicha)
-                    .addOnSuccessListener {
-                        btnEnviar.isEnabled = true
-                        btnEnviar.text = "Enviar"
-                        mostrarDialogSucesso()
+                // Desativa fichas antigas ativas, cria a nova e atualiza a meta no aluno
+                fichasCollection.whereEqualTo("ativa", true)
+                    .get()
+                    .addOnSuccessListener { ativas ->
+                        val batch = db.batch()
+                        for (antiga in ativas) {
+                            batch.update(antiga.reference, "ativa", false)
+                        }
+
+                        val novaFichaRef = fichasCollection.document()
+                        batch.set(novaFichaRef, dadosFicha)
+                        batch.update(alunoDoc.reference, "diasPorSemana", diasSemanaSelecionado.toLong())
+
+                        batch.commit()
+                            .addOnSuccessListener {
+                                btnEnviar.isEnabled = true
+                                btnEnviar.text = "Enviar"
+                                mostrarDialogSucesso()
+                            }
+                            .addOnFailureListener { e ->
+                                btnEnviar.isEnabled = true
+                                btnEnviar.text = "Enviar"
+                                Toast.makeText(this, "Erro ao salvar ficha: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
                     }
                     .addOnFailureListener { e ->
                         btnEnviar.isEnabled = true
                         btnEnviar.text = "Enviar"
-                        Toast.makeText(this, "Erro ao salvar ficha: ${e.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this, "Erro ao verificar fichas ativas: ${e.message}", Toast.LENGTH_LONG).show()
                     }
             }
             .addOnFailureListener { e ->
