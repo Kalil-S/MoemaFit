@@ -12,9 +12,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.NumberPicker
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.moemafit.R
 import com.google.android.material.button.MaterialButton
@@ -23,24 +25,31 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.util.Calendar
 import java.util.Locale
-import android.widget.NumberPicker
-import androidx.appcompat.app.AlertDialog
 
 class CriarFicha : AppCompatActivity() {
 
     private val db = FirebaseFirestore.getInstance()
+    private var diasSemanaSelecionado: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_criar_ficha)
 
-        // Configura Spinners e campos das linhas fixas do XML (Treinos A, B e C)
+        // Preenche automaticamente o e-mail se vier da tela PerfilAlunoAchadoActivity
+        intent.getStringExtra("ALUNO_EMAIL")?.takeIf { it.isNotBlank() }?.let { email ->
+            findViewById<EditText>(R.id.edit_email_aluno).setText(email)
+        }
+
+        // Configura campos das linhas fixas do XML (Treinos A, B e C)
         inicializarLinhasExistentes(findViewById(R.id.container_exercicios_a))
         inicializarLinhasExistentes(findViewById(R.id.container_exercicios_b))
         inicializarLinhasExistentes(findViewById(R.id.container_exercicios_c))
 
         // Peso do aluno aceita vírgula e ponto
         findViewById<EditText>(R.id.edit_peso_aluno).aceitarDecimal()
+
+        // Seletor de dias de treino por semana (1 a 7 dias)
+        configurarSeletorDiasSemana()
 
         // Botão de voltar no topo
         findViewById<View>(R.id.button_sair_ficha).setOnClickListener {
@@ -87,22 +96,40 @@ class CriarFicha : AppCompatActivity() {
         }
     }
 
-    // Converte texto em Double aceitando vírgula ou ponto
+    private fun configurarSeletorDiasSemana() {
+        val campoDiasSemana = findViewById<EditText>(R.id.edit_dias_semana)
+        val opcoes = arrayOf(
+            "1 dia por semana",
+            "2 dias por semana",
+            "3 dias por semana",
+            "4 dias por semana",
+            "5 dias por semana",
+            "6 dias por semana",
+            "7 dias por semana"
+        )
+
+        campoDiasSemana.isFocusable = false
+        campoDiasSemana.isClickable = true
+        campoDiasSemana.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Dias de treino por semana")
+                .setItems(opcoes) { _, which ->
+                    diasSemanaSelecionado = which + 1
+                    campoDiasSemana.setText(opcoes[which])
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+    }
+
     private fun String.paraDecimal(): Double? =
         this.trim().replace(',', '.').toDoubleOrNull()
 
-    // Campo numérico que aceita dígitos, vírgula e ponto
     private fun EditText.aceitarDecimal() {
         keyListener = DigitsKeyListener.getInstance("0123456789.,")
         setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
     }
 
-    // Campo de descanso: dígitos, vírgula, ponto e dois-pontos (ex.: 1:30)
-    private fun EditText.aceitarTempo() {
-        keyListener = DigitsKeyListener.getInstance("0123456789.,:")
-        setRawInputType(InputType.TYPE_CLASS_TEXT)
-    }
-    // Ao tocar no campo, abre um seletor de minutos e segundos
     private fun EditText.configurarSeletorDescanso() {
         isFocusable = false
         isClickable = true
@@ -148,7 +175,6 @@ class CriarFicha : AppCompatActivity() {
         }
     }
 
-    // Converte o que o usuário digitou em segundos
     private fun calcularSegundos(texto: String, unidade: String): Int {
         val limpo = texto.trim()
         if (limpo.isEmpty()) return 0
@@ -164,7 +190,6 @@ class CriarFicha : AppCompatActivity() {
         return if (unidade == "min") Math.round(valor * 60).toInt() else Math.round(valor).toInt()
     }
 
-    // 90 -> "1 min 30 seg"
     private fun formatarDescanso(totalSegundos: Int): String {
         val min = totalSegundos / 60
         val seg = totalSegundos % 60
@@ -183,15 +208,16 @@ class CriarFicha : AppCompatActivity() {
         val observacoes = findViewById<EditText>(R.id.edit_observacoes).text.toString().trim()
         val validade = findViewById<EditText>(R.id.edit_validade).text.toString().trim()
 
-        // Exibe o dialog caso o nome, o e-mail ou ambos não tenham sido preenchidos
-        if (nomeFicha.isEmpty() || emailAluno.isEmpty()) {
+        if (nomeFicha.isEmpty() || emailAluno.isEmpty() || diasSemanaSelecionado == 0) {
             val mensagemCampoFaltando = when {
                 nomeFicha.isEmpty() && emailAluno.isEmpty() ->
                     "Informe o nome da ficha e o e-mail do aluno antes de enviar."
                 nomeFicha.isEmpty() ->
                     "Informe o nome da ficha antes de enviar."
-                else ->
+                emailAluno.isEmpty() ->
                     "Informe o e-mail do aluno antes de enviar."
+                else ->
+                    "Selecione a quantidade de dias de treino por semana."
             }
 
             mostrarDialogNaoEncontrado(
@@ -212,18 +238,14 @@ class CriarFicha : AppCompatActivity() {
                 if (querySnapshot.isEmpty) {
                     btnEnviar.isEnabled = true
                     btnEnviar.text = "Enviar"
-
-                    // Exibe o dialog padrão de aluno não encontrado
                     mostrarDialogNaoEncontrado()
                     return@addOnSuccessListener
                 }
 
-                // Aluno encontrado! Pega o documento e o ID dele
                 val alunoDoc = querySnapshot.documents[0]
                 val alunoId = alunoDoc.id
                 val alunoNome = alunoDoc.getString("Nome") ?: ""
 
-                // Coleta os exercícios preenchidos em cada treino
                 val treinoA = extrairExercicios(R.id.container_exercicios_a)
                 val treinoB = extrairExercicios(R.id.container_exercicios_b)
                 val treinoC = extrairExercicios(R.id.container_exercicios_c)
@@ -235,6 +257,7 @@ class CriarFicha : AppCompatActivity() {
                     "alunoEmail" to emailAluno,
                     "objetivo" to objetivo,
                     "pesoAluno" to (pesoTexto.paraDecimal() ?: 0.0),
+                    "diasSemana" to diasSemanaSelecionado,
                     "observacoes" to observacoes,
                     "validade" to validade,
                     "ativa" to true,
@@ -244,7 +267,6 @@ class CriarFicha : AppCompatActivity() {
                     "treinoC" to treinoC
                 )
 
-                // Salva na subcoleção "Fichas" dentro do documento do aluno
                 db.collection("Alunos")
                     .document(alunoId)
                     .collection("Fichas")
@@ -267,7 +289,6 @@ class CriarFicha : AppCompatActivity() {
             }
     }
 
-    // Lê todas as linhas de um container (Treino A, B ou C) e transforma em lista de mapas
     private fun extrairExercicios(containerId: Int): List<Map<String, Any>> {
         val container = findViewById<LinearLayout>(containerId)
         val listaExercicios = mutableListOf<Map<String, Any>>()
@@ -287,7 +308,9 @@ class CriarFicha : AppCompatActivity() {
                     val repeticoes = editTexts[2].text.toString().toIntOrNull() ?: 0
                     val carga = editTexts[3].text.toString().paraDecimal() ?: 0.0
 
-                    val descansoSegundos = calcularSegundos(editTexts[4].text.toString(), "seg")
+                    val descansoSegundos =
+                        calcularSegundos(editTexts[4].text.toString(), "seg")
+
                     listaExercicios.add(
                         mapOf(
                             "nome" to nomeExercicio,
@@ -301,6 +324,7 @@ class CriarFicha : AppCompatActivity() {
                 }
             }
         }
+
         return listaExercicios
     }
 
@@ -320,7 +344,6 @@ class CriarFicha : AppCompatActivity() {
         }
     }
 
-    // Configura as linhas que já existem no XML
     private fun inicializarLinhasExistentes(container: View) {
         val editTexts = mutableListOf<EditText>()
         val spinners = mutableListOf<Spinner>()
