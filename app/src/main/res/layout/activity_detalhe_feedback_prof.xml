@@ -21,7 +21,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
-            android:id="@+id/btn_voltar"
+            android:id="@+id/btn_voltar_detalhes_coletiva"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
@@ -87,6 +87,7 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:id="@+id/tv_det_data"
                         android:text="16 de Setembro, 2026 às 14:30"
                         android:textColor="#A0A0A0"
                         android:textSize="12sp" />
@@ -96,6 +97,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:id="@+id/tv_det_titulo"
                         android:text="Esteira danificada"
                         android:textColor="#333333"
                         android:textSize="22sp"
@@ -121,6 +123,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
+                            android:id="@+id/tv_det_autor"
                             android:text="Matheus Nunes S."
                             android:textColor="#555555"
                             android:textSize="16sp"
@@ -140,9 +143,17 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:lineSpacingExtra="4dp"
-                        android:text="Boa tarde,\n\nTentei ligar a esteira número 4 hoje pela manhã mas ela não funcionou. O botão de ligar estava um pouco solto e a telinha não mostrava nada, parecia estar sem energia.\n\nAnexei uma foto do painel apagado."
+                        android:id="@+id/tv_det_mensagem"
+                        android:text=""
                         android:textColor="#555555"
                         android:textSize="16sp" />
+
+                    <LinearLayout
+                        android:id="@+id/area_anexo"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
 
                     <!-- ============================== -->
                     <!-- ÁREA DE ANEXO (FOTO)           -->
@@ -158,6 +169,7 @@
                         android:textStyle="bold" />
 
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/card_anexo_imagem"
                         android:layout_width="match_parent"
                         android:layout_height="200dp"
                         android:layout_marginTop="12dp"
@@ -169,14 +181,13 @@
                         android:focusable="true"
                         android:foreground="?attr/selectableItemBackground">
 
-                        <!-- Fundo do placeholder cinza claro bem elegante -->
+                        <!-- Foto enviada pelo aluno -->
                         <ImageView
+                            android:id="@+id/iv_det_anexo"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:background="#F9FAFC"
-                            android:scaleType="centerCrop"
-                            android:src="@android:drawable/ic_menu_report_image"
-                            app:tint="#B0C4DE" />
+                            android:scaleType="centerCrop" />
 
                         <!-- Ícone de zoom no estilo padrão (Fundo azul clarinho, lupa azul forte) -->
                         <ImageView
@@ -191,6 +202,8 @@
                             app:tint="#0A42E4" />
 
                     </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

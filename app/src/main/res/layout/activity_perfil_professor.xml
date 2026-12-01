@@ -16,7 +16,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
-            android:id="@+id/btn_voltar"
+            android:id="@+id/btn_voltar_detalhes_coletiva"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
@@ -110,10 +110,11 @@
 
             <!-- DADOS DO PROFESSOR -->
             <TextView
+                android:id="@+id/txt_nome_professor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="Fulano de Tal da Silva"
+                android:text="Professor"
                 android:textColor="#333333"
                 android:textSize="22sp"
                 android:textStyle="bold" />

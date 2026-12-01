@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layoutContainerDia"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="2dp">
+
+    <TextView
+        android:id="@+id/txtNumeroDia"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="18"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:maxLines="1" />
+
+    <!-- Ícone do Halter (Aula Coletiva) -->
+    <ImageView
+        android:id="@+id/imgHalterAula"
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:src="@drawable/halter"
+        app:tint="#FFFFFF"
+        android:visibility="gone"
+        android:layout_marginTop="1dp"
+        android:contentDescription="Aula agendada" />
+
+</LinearLayout>

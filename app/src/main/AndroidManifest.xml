@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -12,15 +16,87 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MoemaFit"
         tools:targetApi="31">
+
+        <!-- Tela Splash (Abre primeiro) -->
         <activity
-            android:name=".MainActivity"
+            android:name=".SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- MainActivity (Login) -->
+        <activity
+            android:name=".fluxoprof.MainActivity"
+            android:exported="false" />
+
+        <!-- Nova Tela Home Aluno -->
+        <activity
+            android:name=".fluxoaluno.HomeAlunoActivity"
+            android:exported="false" />
+
+        <!-- Demais telas do projeto (todas com exported="false" por segurança) -->
+        <activity android:name=".fluxoprof.ConfiguracoesActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.HomeProf" android:exported="false" />
+        <activity android:name=".fluxoprof.RedefinirSenhaActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.MenuAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.DetalhesAulaColetiva" android:exported="false" />
+        <activity android:name=".fluxoprof.MenuActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.PerfilProfessorActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.CriarFicha" android:exported="false" />
+        <activity android:name=".fluxoprof.DetalhesFichaHistoricoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.HistoricoFichasProfessorActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.ListaParticipantesAulaColetiva" android:exported="false" />
+        <activity android:name=".fluxoprof.PreCadastroAluno" android:exported="false" />
+        <activity android:name=".fluxoprof.CriarAulaColetivaActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.DetalhesFeedbackActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.ListaFeedbacksActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.BuscarAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.PerfilAlunoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.FichaAlunoAchadoActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.EditarFichaActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.PrimeiroLoginActivity" android:exported="false" />
+        <activity android:name=".fluxoprof.PerfilAlunoAchadoActivity" android:exported="false" />
+        <activity android:name=".fluxoaluno.DetalhesAulaColetivaAlunoActivity" android:exported="false" />
+
+        <activity
+            android:name=".fluxoprof.CalendarioProfessor"
+            android:exported="false"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar" />
+
+        <activity
+            android:name=".fluxoaluno.CalendarioAlunoActivity"
+            android:exported="false" />
+
+        <activity android:name=".fluxoaluno.PontosAlunoActivity" android:exported="false" />
+
+        <activity
+            android:name=".fluxoaluno.ParticiparAulaColetivaActivity"
+            android:exported="false" />
+
+        <activity android:name=".fluxoaluno.ConfiguracoesAlunoActivity" android:exported="false" />
+
+        <activity android:name=".fluxoaluno.FeedbackAlunoActivity" android:exported="false" />
+
+        <activity android:name=".fluxoaluno.RedefinirSenhaAlunoActivity" android:exported="false" />
+
+        <activity android:name=".fluxoaluno.MinhaFichaAlunoActivity" android:exported="false" />
+
+        <activity
+            android:name=".fluxoaluno.EmTreinoAlunoActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".fluxoaluno.TreinoConcluidoActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".fluxoaluno.ChatBotActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
     </application>
 
 </manifest>

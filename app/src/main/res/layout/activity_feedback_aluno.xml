@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#0D1B68">
+
+    <!-- Cabeçalho Superior com Seta de Voltar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:background="#E8F1F5">
+
+        <ImageButton
+            android:id="@+id/btnVoltarFeedback"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/ic_arrow_back"
+            android:contentDescription="Voltar" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Enviar feedback"
+            android:textColor="#0D1B68"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginStart="16dp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <!-- Conteúdo Principal -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Assunto:"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <EditText
+                android:id="@+id/etTituloFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card_arredondado"
+                android:backgroundTint="#2D3E8B"
+                android:hint="Ex: Esteira danificada"
+                android:inputType="textCapSentences"
+                android:maxLength="80"
+                android:maxLines="1"
+                android:padding="16dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#A0A0A0"
+                android:textSize="16sp"
+                android:layout_marginBottom="20dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Feedback:"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Caixa de Texto para o Feedback -->
+            <EditText
+                android:id="@+id/etFeedback"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:background="@drawable/bg_card_arredondado"
+                android:backgroundTint="#2D3E8B"
+                android:gravity="top|start"
+                android:hint="Descreva o problema ou sua sugestão"
+                android:padding="16dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#A0A0A0"
+                android:textSize="16sp"
+                android:inputType="textMultiLine|textCapSentences"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Anexar foto de aparelho quebrado -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAnexarFoto"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:text="Anexar foto do aparelho"
+                android:textColor="#E8F1F5"
+                app:icon="@android:drawable/ic_menu_camera"
+                app:iconTint="#E8F1F5"
+                app:strokeColor="#E8F1F5" />
+
+            <FrameLayout
+                android:id="@+id/areaPreview"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:layout_marginTop="12dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ivPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#2D3E8B"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="Prévia da foto anexada" />
+
+                <ImageButton
+                    android:id="@+id/btnRemoverFoto"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="8dp"
+                    android:background="@drawable/shape_circulo_branco"
+                    android:contentDescription="Remover foto"
+                    android:src="@android:drawable/ic_menu_close_clear_cancel" />
+            </FrameLayout>
+
+            <!-- Botão Enviar -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEnviarFeedback"
+                android:layout_width="160dp"
+                android:layout_height="50dp"
+                android:layout_marginTop="32dp"
+                android:text="Enviar"
+                android:textColor="#0D1B68"
+                android:textSize="16sp"
+                android:backgroundTint="#E8F1F5"
+                style="?attr/materialButtonOutlinedStyle" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

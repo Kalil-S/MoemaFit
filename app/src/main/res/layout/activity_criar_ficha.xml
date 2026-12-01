@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="#142193">
 
-    <!-- TOOLBAR FIXA NO TOPO (Agora com elevação/sombra) -->
+    <!-- TOOLBAR FIXA NO TOPO -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/toolbarLayout"
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageButton
-            android:id="@+id/button2"
+            android:id="@+id/button_sair_ficha"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_marginStart="8dp"
@@ -29,7 +29,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:tint="#142193" /> <!-- Cor da seta atualizada para o azul do tema -->
+            app:tint="#142193" />
 
         <TextView
             android:id="@+id/textView9"
@@ -50,11 +50,13 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:fillViewport="true"
         android:clipToPadding="false"
+        android:fillViewport="true"
         android:paddingBottom="24dp"
         android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/toolbarLayout">
 
         <LinearLayout
@@ -84,11 +86,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
                         android:text="Dados do Aluno"
                         android:textColor="#142193"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="16dp"/>
+                        android:textStyle="bold" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -99,6 +101,7 @@
                         app:hintTextColor="#142193">
 
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edit_nome_ficha"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="Nome da ficha (Ex: Ficha Gabriel)"
@@ -114,6 +117,7 @@
                         app:hintTextColor="#142193">
 
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edit_email_aluno"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="E-mail do Aluno"
@@ -129,6 +133,7 @@
                         app:hintTextColor="#142193">
 
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edit_objetivo"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="Objetivo"
@@ -139,14 +144,37 @@
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
                         app:boxStrokeColor="#142193"
                         app:hintTextColor="#142193">
 
                         <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edit_peso_aluno"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:digits="0123456789.,"
                             android:hint="Peso do aluno (Kg)"
                             android:inputType="numberDecimal" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <!-- DIAS DE TREINO POR SEMANA: toque abre a lista de 1 a 7 dias -->
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:boxStrokeColor="#142193"
+                        app:helperText="Define a meta semanal para o aluno manter o streak"
+                        app:hintTextColor="#142193"
+                        app:startIconDrawable="@android:drawable/ic_menu_my_calendar"
+                        app:startIconTint="#142193">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/edit_dias_semana"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:clickable="true"
+                            android:focusable="false"
+                            android:hint="Dias de treino por semana" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                 </LinearLayout>
@@ -173,24 +201,68 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
                         android:text="Treino A"
                         android:textColor="#142193"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="12dp"/>
+                        android:textStyle="bold" />
 
                     <!-- Cabeçalho da Tabela -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:layout_marginBottom="8dp"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="4dp">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2.5" android:text="Exercícios" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Série" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Rep" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Carg" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:text="Desc" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2.5"
+                            android:text="Exercícios"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Série"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Rep"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Carg"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2"
+                            android:text="Desc"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -199,7 +271,6 @@
                         android:layout_height="wrap_content"
                         android:orientation="vertical">
 
-                        <!-- Linha de Exercício Estilizada (Fundo cinza claro, bordas arredondadas e divisórias) -->
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -212,28 +283,92 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
                                 android:gravity="center_vertical"
+                                android:orientation="horizontal"
                                 android:paddingVertical="4dp">
 
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="2.5" android:background="@null" android:paddingHorizontal="8dp" android:textSize="14sp" android:textColor="#333333" android:inputType="text" android:hint="Nome"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="number" android:hint="0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="number" android:hint="0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="numberDecimal" android:hint="0.0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="2.5"
+                                    android:background="@null"
+                                    android:hint="Nome"
+                                    android:inputType="text"
+                                    android:paddingHorizontal="8dp"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
 
-                                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="horizontal" android:gravity="center_vertical">
-                                    <EditText android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@null" android:gravity="center" android:hint="00" android:textSize="14sp" android:textColor="#333333" android:inputType="number" />
-                                    <Spinner android:layout_width="wrap_content" android:layout_height="match_parent" />
-                                </LinearLayout>
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="0"
+                                    android:inputType="number"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="0"
+                                    android:inputType="number"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:digits="0123456789.,"
+                                    android:hint="0.0"
+                                    android:inputType="numberDecimal"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <!-- DESCANSO: toque abre o seletor de min/seg -->
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="2"
+                                    android:background="@null"
+                                    android:clickable="true"
+                                    android:focusable="false"
+                                    android:gravity="center"
+                                    android:hint="0:30"
+                                    android:inputType="none"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
 
-                    <!-- Botão Adicionar Moderno -->
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_add_exercicio_a"
                         style="@style/Widget.MaterialComponents.Button.TextButton"
@@ -267,23 +402,67 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
                         android:text="Treino B"
                         android:textColor="#142193"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="12dp"/>
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:layout_marginBottom="8dp"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="4dp">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2.5" android:text="Exercícios" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Série" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Rep" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Carg" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:text="Desc" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2.5"
+                            android:text="Exercícios"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Série"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Rep"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Carg"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2"
+                            android:text="Desc"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -304,22 +483,88 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
                                 android:gravity="center_vertical"
+                                android:orientation="horizontal"
                                 android:paddingVertical="4dp">
 
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="2.5" android:background="@null" android:paddingHorizontal="8dp" android:textSize="14sp" android:textColor="#333333" android:inputType="text" android:hint="Nome"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="number" android:hint="0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="number" android:hint="0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="numberDecimal" android:hint="0.0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="horizontal" android:gravity="center_vertical">
-                                    <EditText android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@null" android:gravity="center" android:hint="00" android:textSize="14sp" android:textColor="#333333" android:inputType="number" />
-                                    <Spinner android:layout_width="wrap_content" android:layout_height="match_parent" />
-                                </LinearLayout>
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="2.5"
+                                    android:background="@null"
+                                    android:hint="Nome"
+                                    android:inputType="text"
+                                    android:paddingHorizontal="8dp"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="0"
+                                    android:inputType="number"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="0"
+                                    android:inputType="number"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:digits="0123456789.,"
+                                    android:hint="0.0"
+                                    android:inputType="numberDecimal"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <!-- DESCANSO: toque abre o seletor de min/seg -->
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="2"
+                                    android:background="@null"
+                                    android:clickable="true"
+                                    android:focusable="false"
+                                    android:gravity="center"
+                                    android:hint="0:30"
+                                    android:inputType="none"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
@@ -357,23 +602,67 @@
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
                         android:text="Treino C"
                         android:textColor="#142193"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="12dp"/>
+                        android:textStyle="bold" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal"
                         android:layout_marginBottom="8dp"
+                        android:orientation="horizontal"
                         android:paddingHorizontal="4dp">
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2.5" android:text="Exercícios" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Série" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Rep" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Carg" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="2" android:text="Desc" android:textColor="#888888" android:textSize="12sp" android:textStyle="bold" android:textAlignment="center"/>
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2.5"
+                            android:text="Exercícios"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Série"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Rep"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Carg"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="2"
+                            android:text="Desc"
+                            android:textAlignment="center"
+                            android:textColor="#888888"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -394,22 +683,88 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:orientation="horizontal"
                                 android:gravity="center_vertical"
+                                android:orientation="horizontal"
                                 android:paddingVertical="4dp">
 
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="2.5" android:background="@null" android:paddingHorizontal="8dp" android:textSize="14sp" android:textColor="#333333" android:inputType="text" android:hint="Nome"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="number" android:hint="0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="number" android:hint="0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <EditText android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:background="@null" android:textAlignment="center" android:textSize="14sp" android:textColor="#333333" android:inputType="numberDecimal" android:hint="0.0"/>
-                                <View android:layout_width="1dp" android:layout_height="24dp" android:background="#D0D6E0" />
-                                <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:orientation="horizontal" android:gravity="center_vertical">
-                                    <EditText android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@null" android:gravity="center" android:hint="00" android:textSize="14sp" android:textColor="#333333" android:inputType="number" />
-                                    <Spinner android:layout_width="wrap_content" android:layout_height="match_parent" />
-                                </LinearLayout>
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="2.5"
+                                    android:background="@null"
+                                    android:hint="Nome"
+                                    android:inputType="text"
+                                    android:paddingHorizontal="8dp"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="0"
+                                    android:inputType="number"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:hint="0"
+                                    android:inputType="number"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="1"
+                                    android:background="@null"
+                                    android:digits="0123456789.,"
+                                    android:hint="0.0"
+                                    android:inputType="numberDecimal"
+                                    android:textAlignment="center"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
+
+                                <View
+                                    android:layout_width="1dp"
+                                    android:layout_height="24dp"
+                                    android:background="#D0D6E0" />
+
+                                <!-- DESCANSO: toque abre o seletor de min/seg -->
+                                <EditText
+                                    android:layout_width="0dp"
+                                    android:layout_height="40dp"
+                                    android:layout_weight="2"
+                                    android:background="@null"
+                                    android:clickable="true"
+                                    android:focusable="false"
+                                    android:gravity="center"
+                                    android:hint="0:30"
+                                    android:inputType="none"
+                                    android:textColor="#333333"
+                                    android:textSize="14sp" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
                     </LinearLayout>
@@ -447,11 +802,11 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginBottom="16dp"
                         android:text="Observação"
                         android:textColor="#142193"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="16dp"/>
+                        android:textStyle="bold" />
 
                     <com.google.android.material.textfield.TextInputLayout
                         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -465,10 +820,10 @@
                             android:id="@+id/edit_observacoes"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:minLines="3"
                             android:gravity="top|start"
                             android:hint="Observações adicionais"
-                            android:inputType="textMultiLine" />
+                            android:inputType="textMultiLine"
+                            android:minLines="3" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
@@ -484,8 +839,8 @@
                             android:id="@+id/edit_validade"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:focusable="false"
                             android:clickable="true"
+                            android:focusable="false"
                             android:hint="Validade da ficha (DD/MM/AAAA)" />
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
@@ -505,8 +860,8 @@
                     style="?attr/materialButtonOutlinedStyle"
                     android:layout_width="0dp"
                     android:layout_height="55dp"
-                    android:layout_weight="1"
                     android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
                     android:text="Cancelar"
                     android:textColor="#FFFFFF"
                     app:strokeColor="#FFFFFF" />
@@ -515,8 +870,8 @@
                     android:id="@+id/btn_enviar"
                     android:layout_width="0dp"
                     android:layout_height="55dp"
-                    android:layout_weight="1"
                     android:layout_marginStart="8dp"
+                    android:layout_weight="1"
                     android:backgroundTint="#FFFFFF"
                     android:text="Enviar"
                     android:textColor="#142193" />
