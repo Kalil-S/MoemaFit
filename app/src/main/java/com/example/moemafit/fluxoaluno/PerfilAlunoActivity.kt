@@ -31,6 +31,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
@@ -119,23 +120,16 @@ class PerfilAlunoActivity : AppCompatActivity() {
             }
     }
 
-    // Objetivo, peso, validade e card da ficha vêm da ficha marcada como ativa
+    // Objetivo, peso, validade e card da ficha vêm da ficha mais recente
     private fun carregarFichaAtiva(id: String) {
         db.collection("Alunos")
             .document(id)
             .collection("Fichas")
-            .whereEqualTo("ativa", true)
+            .orderBy("dataCriacao", Query.Direction.DESCENDING)
+            .limit(1)
             .get()
             .addOnSuccessListener { fichas ->
-                val fichaAtiva = fichas.documents.maxByOrNull { doc ->
-                    val alteracao = doc.getTimestamp("dataAlteracao")?.seconds ?: 0L
-                    val criacao = doc.getTimestamp("dataCriacao")?.seconds ?: 0L
-                    maxOf(alteracao, criacao)
-                }
-                preencherResumo(fichaAtiva)
-            }
-            .addOnFailureListener {
-                Toast.makeText(this, "Erro ao carregar a ficha ativa.", Toast.LENGTH_SHORT).show()
+                preencherResumo(fichas.documents.firstOrNull())
             }
     }
 

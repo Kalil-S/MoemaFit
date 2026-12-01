@@ -9,7 +9,12 @@ import kotlin.random.Random
 
 /**
  * Regras de streak, pontos e itens da loja.
- * Tudo fica no documento Alunos/{id}: streak, pontos, congelamentos, pocoes, ultimoTreinoDia.
+ * Tudo fica no documento Alunos/{id}: streak, pontos, congelamentos, pocoes, ultimoTreinoDia,
+ * diasPorSemana (definido pelo professor), semanaAtual, treinosNaSemana e semanaInicioStreak.
+ *
+ * Regra do streak: cada dia treinado soma +1. Ao fechar uma semana (domingo a sábado), o aluno
+ * precisa ter treinado "diasPorSemana" dias. Cada dia que faltou consome 1 congelamento;
+ * se não houver congelamentos suficientes, o streak zera.
  */
 object StreakHelper {
 
@@ -18,13 +23,17 @@ object StreakHelper {
     const val PRECO_BAU = 14L
     const val PONTOS_POR_STREAK = 2L
 
+    private const val DIAS_POR_SEMANA_PADRAO = 7L
+
     enum class Item { CONGELAR, POCAO, BAU }
 
     data class Estado(
         val streak: Long,
         val pontos: Long,
         val congelamentos: Long,
-        val pocoes: Long
+        val pocoes: Long,
+        val diasPorSemana: Long,
+        val treinosNaSemana: Long
     )
 
     data class ResultadoTreino(
@@ -39,12 +48,16 @@ object StreakHelper {
         val mensagem: String
     )
 
-    private class Dados(
+    private data class Dados(
         var streak: Long,
         var ultimoDia: Long,
         var congelamentos: Long,
         var pontos: Long,
-        var pocoes: Long
+        var pocoes: Long,
+        var semanaAtual: Long,
+        var treinosNaSemana: Long,
+        var semanaInicio: Long,
+        val dias: Long
     )
 
     private fun referencia(alunoId: String): DocumentReference =
@@ -56,6 +69,9 @@ object StreakHelper {
         return (agora + TimeZone.getDefault().getOffset(agora)) / 86_400_000L
     }
 
+    // Número da semana (domingo a sábado). O dia 0 (01/01/1970) foi uma quinta-feira.
+    private fun semanaDe(dia: Long): Long = (dia + 4L) / 7L
+
     // Quantas vezes os pontos do próximo treino serão multiplicados (1, 2, 4, 8...)
     fun multiplicador(pocoes: Long): Long = 1L shl pocoes.coerceIn(0L, 30L).toInt()
 
@@ -64,23 +80,61 @@ object StreakHelper {
         ultimoDia = snap.getLong("ultimoTreinoDia") ?: 0L,
         congelamentos = snap.getLong("congelamentos") ?: 0L,
         pontos = snap.getLong("pontos") ?: 0L,
-        pocoes = snap.getLong("pocoes") ?: 0L
+        pocoes = snap.getLong("pocoes") ?: 0L,
+        semanaAtual = snap.getLong("semanaAtual") ?: 0L,
+        treinosNaSemana = snap.getLong("treinosNaSemana") ?: 0L,
+        semanaInicio = snap.getLong("semanaInicioStreak") ?: 0L,
+        dias = (snap.getLong("diasPorSemana") ?: DIAS_POR_SEMANA_PADRAO).coerceIn(1L, 7L)
     )
 
-    private fun estado(d: Dados) = Estado(d.streak, d.pontos, d.congelamentos, d.pocoes)
+    private fun estado(d: Dados) = Estado(
+        streak = d.streak,
+        pontos = d.pontos,
+        congelamentos = d.congelamentos,
+        pocoes = d.pocoes,
+        diasPorSemana = d.dias,
+        treinosNaSemana = d.treinosNaSemana
+    )
 
-    // Dias inteiros sem treinar: cada congelamento cobre um; se não der, o streak zera
+    // Fecha as semanas que já terminaram: confere a meta, usa congelamentos ou zera o streak
     private fun aplicarPerda(d: Dados, hoje: Long) {
-        if (d.streak <= 0L || d.ultimoDia <= 0L) return
-        val perdidos = hoje - d.ultimoDia - 1
-        if (perdidos <= 0L) return
+        val semanaHoje = semanaDe(hoje)
 
-        if (d.congelamentos >= perdidos) {
-            d.congelamentos -= perdidos
-            d.ultimoDia = hoje - 1
-        } else {
-            d.streak = 0L
+        // Conta que ainda não tem controle semanal
+        if (d.semanaAtual <= 0L) {
+            if (d.ultimoDia > 0L) {
+                d.semanaAtual = semanaDe(d.ultimoDia)
+                d.treinosNaSemana = 1L
+                d.semanaInicio = d.semanaAtual // tolerância para contas antigas
+            } else {
+                d.semanaAtual = semanaHoje
+                d.treinosNaSemana = 0L
+            }
         }
+
+        if (semanaHoje <= d.semanaAtual) return
+
+        if (d.streak > 0L) {
+            var faltas = 0L
+
+            // Semana que acabou de fechar (a semana em que o streak começou não é cobrada)
+            if (d.semanaAtual != d.semanaInicio) {
+                faltas += (d.dias - d.treinosNaSemana).coerceAtLeast(0L)
+            }
+            // Semanas inteiras sem nenhum treino
+            faltas += (semanaHoje - d.semanaAtual - 1L) * d.dias
+
+            if (faltas > 0L) {
+                if (d.congelamentos >= faltas) {
+                    d.congelamentos -= faltas
+                } else {
+                    d.streak = 0L
+                }
+            }
+        }
+
+        d.semanaAtual = semanaHoje
+        d.treinosNaSemana = 0L
     }
 
     private fun gravar(t: Transaction, ref: DocumentReference, d: Dados) {
@@ -90,7 +144,10 @@ object StreakHelper {
                 "ultimoTreinoDia" to d.ultimoDia,
                 "congelamentos" to d.congelamentos,
                 "pontos" to d.pontos,
-                "pocoes" to d.pocoes
+                "pocoes" to d.pocoes,
+                "semanaAtual" to d.semanaAtual,
+                "treinosNaSemana" to d.treinosNaSemana,
+                "semanaInicioStreak" to d.semanaInicio
             )
         )
     }
@@ -104,15 +161,11 @@ object StreakHelper {
         val ref = referencia(alunoId)
         FirebaseFirestore.getInstance().runTransaction { t ->
             val d = ler(t.get(ref))
-            val streakAntes = d.streak
-            val diaAntes = d.ultimoDia
-            val congAntes = d.congelamentos
+            val antes = d.copy()
 
             aplicarPerda(d, diaAtual())
 
-            if (d.streak != streakAntes || d.ultimoDia != diaAntes || d.congelamentos != congAntes) {
-                gravar(t, ref, d)
-            }
+            if (d != antes) gravar(t, ref, d)
             estado(d)
         }
             .addOnSuccessListener { aoConcluir(it) }
@@ -135,7 +188,9 @@ object StreakHelper {
             val jaContou = d.ultimoDia == hoje
 
             if (!jaContou) {
+                if (d.streak == 0L) d.semanaInicio = semanaDe(hoje)
                 d.streak += 1
+                d.treinosNaSemana += 1
                 d.ultimoDia = hoje
                 ganhos = PONTOS_POR_STREAK * multiplicador(d.pocoes)
                 d.pontos += ganhos
@@ -192,7 +247,7 @@ object StreakHelper {
             val mensagem = if (item == Item.BAU) {
                 "O baú tinha: $nomeItem!$extraPocao"
             } else if (recebido == Item.CONGELAR) {
-                "Congelamento comprado! Você pode faltar 1 dia sem perder o streak."
+                "Congelamento comprado! Ele cobre 1 treino da meta semanal que você deixar de fazer."
             } else {
                 "Poção comprada!$extraPocao"
             }
