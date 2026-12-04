@@ -1,7 +1,6 @@
 # Moema Fit
 ![Android](https://img.shields.io/badge/Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-%237F52FF.svg?style=for-the-badge&logo=kotlin&logoColor=white)
-![Metodologia](https://img.shields.io/badge/Metodologia-Kanban-orange?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Desenvolvido-brightgreen?style=for-the-badge)
 
 O **Moema Fit** é um aplicativo nativo para Android, desenvolvido em Kotlin, voltado para a gestão, otimização e acompanhamento de treinos físicos na academia da **Universidade de Fortaleza (UNIFOR)**. O projeto integra Alunos (com vínculo institucional), Visitantes (comunidade externa) e Professores de Educação Física em uma plataforma digital autônoma.
